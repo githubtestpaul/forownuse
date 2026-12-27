@@ -4,10 +4,12 @@ const args = (typeof $argument === "object" && $argument) ? $argument : {};
 const region = String(args.REGION || "hainan");
 const query_addr = "http://m.qiyoujiage.com/" + region + ".shtml";
 
-function fetchOnce() {
+function fetchOnce(url) {
   return new Promise((resolve) => {
     $httpClient.get({
-      url: query_addr,
+      url: url || query_addr,
+      node: "DIRECT", // 脚本直连数据源，不影响浏览器走代理规则（避免弹窗广告）
+      timeout: 10000,
       headers: {
         referer: "http://m.qiyoujiage.com/",
         "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
@@ -19,6 +21,11 @@ function fetchOnce() {
 (async () => {
   let r = await fetchOnce();
   if (r.err || !r.body) { console.log("first fetch failed err=" + r.err + " status=" + r.status + ", retrying"); r = await fetchOnce(); }
+  // 直连返回的是广告 iframe 包装页，真实内容在 iframe 地址里
+  if (r.body) {
+    const iframe = r.body.match(/<iframe[^>]*src="([^"]+)"/);
+    if (iframe) { console.log("following iframe wrapper"); r = await fetchOnce(iframe[1]); }
+  }
   if (r.err || !r.body) {
     console.log("油价请求失败: " + query_addr + " err=" + r.err);
     $notification.post("⛽ 油价查询", "请求失败", "数据源暂时无法访问，请稍后再试");
