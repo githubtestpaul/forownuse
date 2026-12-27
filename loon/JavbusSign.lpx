@@ -1,13 +1,14 @@
 #!name=巴士论坛签到
-#!desc=账号密码登录巴士论坛并自动签到，无需抓包获取Cookie。账号、密码和运行时间在插件设置中填写（明文保存在配置中，勿分享配置文件）。
+#!desc=优先用Cookie签到，失效自动账号密码登录并保存新Cookie。账号、密码和运行时间在插件设置中填写（明文保存在配置中，勿分享配置文件）。
 #!author=Muse
 #!icon=https://raw.githubusercontent.com/Yuheng0101/X/main/Assets/bus.png
 
 [Argument]
+COOKIE=input,"",tag=Cookie,desc=优先用Cookie签到（auth和saltkey两项即可），失效自动改账号密码登录并保存新Cookie；没有可留空
 USERNAME=input,"",tag=账号,desc=巴士论坛用户名
 PASSWORD=input,"",tag=密码,desc=巴士论坛密码（明文保存在配置中）
 ANSWER=input,"",tag=安全提问答案,desc=设置了安全提问才需要填，没有留空
 CRONEXP=input,"0 6 * * *",tag=运行时间,desc=CRON表达式，默认每天06:00执行
 
 [Script]
-cron {CRONEXP} script-path=https://raw.githubusercontent.com/githubtestpaul/forownuse/main/loon/javbus-sign.js, timeout=60, tag=巴士论坛签到, argument=[{USERNAME},{PASSWORD},{ANSWER}]
+cron {CRONEXP} script-path=https://raw.githubusercontent.com/githubtestpaul/forownuse/main/loon/javbus-sign.js, timeout=60, tag=巴士论坛签到, argument=[{COOKIE},{USERNAME},{PASSWORD},{ANSWER}]

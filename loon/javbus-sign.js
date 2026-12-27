@@ -10,10 +10,20 @@ else if (typeof $argument === "string" && $argument) { try { args = JSON.parse($
 const USERNAME = String(args.USERNAME || "");
 const PASSWORD = String(args.PASSWORD || "");
 const ANSWER = String(args.ANSWER || "");
+const COOKIE_ARG = String(args.COOKIE || "");
 const BASE = "https://www.javbus.com/forum/";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36";
 
 const cookieJar = {};
+function seedCookie(str) {
+  String(str || "").split(";").forEach(part => {
+    const kv = part.trim(); const i = kv.indexOf("=");
+    if (i > 0) cookieJar[kv.slice(0, i)] = kv.slice(i + 1);
+  });
+}
+function authCookieString() {
+  return Object.keys(cookieJar).filter(k => /auth|saltkey/.test(k)).map(k => k + "=" + cookieJar[k]).join("; ");
+}
 
 function storeCookies(headers) {
   const raw = headers && (headers["Set-Cookie"] || headers["set-cookie"]);
@@ -115,15 +125,27 @@ async function fetchCreditLog() {
 }
 
 (async () => {
-  if (!USERNAME || !PASSWORD) {
-    notify("未填写账号", "请在插件设置里填写账号和密码");
-    return $done();
-  }
   try {
-    await login();
-    const base = await fetchCreditBase();
-    const log = await fetchCreditLog();
-    const lines = ["用户名: " + USERNAME];
+    // 优先用 cookie：参数里填的 > 上次密码登录保存的
+    seedCookie(COOKIE_ARG || $persistentStore.read("javbus_cookie") || "");
+    let base, log, via = "cookie";
+    try {
+      if (!authCookieString()) throw new Error("no cookie");
+      base = await fetchCreditBase();
+      log = await fetchCreditLog();
+    } catch (e1) {
+      console.log("cookie 失效或未填（" + e1.message + "），改用账号密码登录");
+      if (!USERNAME || !PASSWORD) throw new Error("cookie 已失效，且未填写账号密码");
+      Object.keys(cookieJar).forEach(k => delete cookieJar[k]);
+      await login();
+      via = "账号密码";
+      const saved = authCookieString();
+      if (saved) $persistentStore.write(saved, "javbus_cookie");
+      base = await fetchCreditBase();
+      log = await fetchCreditLog();
+    }
+    console.log("签到方式: " + via);
+    const lines = USERNAME ? ["用户名: " + USERNAME] : [];
     if (log[1]) lines.push("🎉總次數: " + log[1]);
     base.forEach(item => lines.push(item));
     if (log[3]) lines.push("🕒最後獎勵時間: " + log[3]);
