@@ -42,30 +42,6 @@ if (body && /<html/i.test(body)) {
       if (node && (node.tagName === 'SCRIPT' || node.tagName === 'IFRAME') && AD_RE.test(node.src || '')) return node;
       return _insert.call(this, node, ref);
     };
-    document.addEventListener('click', function(e){
-      var t = e.target.closest ? e.target.closest('a') : null;
-      if (t && t.target === '_blank' && !/twixive\\.net|twimg\\.com|x\\.com|twitter\\.com/.test(t.href)) {
-        e.preventDefault(); e.stopPropagation();
-      }
-    }, true);
-    function cleanOverlay(){
-      document.querySelectorAll('div,iframe,a').forEach(function(el){
-        var s = getComputedStyle(el);
-        if (s.position === 'fixed' && parseInt(s.zIndex || 0) > 999 &&
-            el.offsetWidth >= innerWidth * 0.9 && el.offsetHeight >= innerHeight * 0.9 &&
-            !el.querySelector('img,video')) {
-          el.remove();
-        }
-      });
-      document.querySelectorAll('[id^="bnc_ad_"]').forEach(function(el){ el.remove(); });
-      document.querySelectorAll('iframe').forEach(function(f){
-        if (AD_RE.test(f.src || '')) { var p = f.parentElement; f.remove(); if (p && p.children.length === 0) p.remove(); }
-      });
-      document.querySelectorAll('img').forEach(function(im){
-        if (AD_RE.test(im.src || '')) { var a = im.closest('a'); (a || im).remove(); }
-      });
-    }
-    new MutationObserver(cleanOverlay).observe(document.documentElement, {childList:true, subtree:true});
   <\/script>`;
   // 注入到 head 最前面，赶在页面脚本之前执行
   if (/<head[^>]*>/i.test(body)) body = body.replace(/<head[^>]*>/i, m => m + inject);
