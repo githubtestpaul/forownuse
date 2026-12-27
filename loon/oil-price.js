@@ -41,6 +41,26 @@ async function fetchDiscount() {
     const s = hit[0];
     return "\n" + (brandName || "最优惠") + " " + s.name + "(" + s.district + ") 92# " + s.price.toFixed(2) + " 元/L";
   }
+  // 优惠排名无该品牌：去人气排名找该品牌站点页，抓实测价
+  if (kw) {
+    const pop = html.match(/人气排名[\s\S]*?<\/table>/);
+    const stations = [];
+    if (pop) {
+      const re2 = /<a href="\/station\/station_home\.php\?rid=(\d+)">([^<]+)<\/a>/g;
+      let mm;
+      while ((mm = re2.exec(pop[0])) !== null) if (kw.test(mm[2])) stations.push({ rid: mm[1], name: mm[2].trim() });
+    }
+    console.log(city + " 人气排名中" + brandName + "站 " + stations.length + " 家");
+    let best = null;
+    for (const st of stations.slice(0, 3)) {
+      const sr = await get("https://www.xiaoxiongyouhao.com/station/station_home.php?rid=" + st.rid, false);
+      if (sr.body) {
+        const pm = sr.body.match(/车友实测价[\s\S]{0,80}?([\d.]+)\s*元\/升/);
+        if (pm) { const price = parseFloat(pm[1]); if (!best || price < best.price) best = { name: st.name, price: price }; }
+      }
+    }
+    if (best) return "\n" + brandName + " " + best.name + " 92# " + best.price.toFixed(2) + " 元/L(站点实测)";
+  }
   // 无该品牌站：显示当地普遍优惠价
   const common = html.match(/92#<\/td>\s*<td>([\d.]+)<\/td>\s*<td>([\d.]+)<\/td>/) || html.match(/92#\s*([\d.]+)\s*([\d.]+)/);
   if (common) return "\n" + city + "无" + brandName + "优惠数据，普遍优惠价 92# " + common[2] + " 元/L";
