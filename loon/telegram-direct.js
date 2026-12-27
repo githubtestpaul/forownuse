@@ -56,7 +56,9 @@ async function fetchChannel(channel) {
     $notification.post("[Telegram] " + channelName, (i + 1) + "/" + toPush.length, "", { openUrl: "https://t.me/s/" + channel, mediaUrl: u }, i * 2);
   });
   console.log(channelName + " 解析到 " + medias.length + " 张，推送 " + toPush.length + " 张");
-  $persistentStore.write(JSON.stringify(medias.slice(-100)), seenKey);
+  // 只记录真正推送过的，积压图片下次继续分批推送
+  const newSeen = seen.concat(toPush.filter(u => seen.indexOf(u) === -1));
+  $persistentStore.write(JSON.stringify(newSeen.slice(-500)), seenKey);
 }
 
 (async () => {
