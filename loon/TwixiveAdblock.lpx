@@ -11,7 +11,7 @@ DOMAIN-SUFFIX, shinobi.jp, REJECT
 DOMAIN-SUFFIX, jp1media.com, REJECT
 
 [Script]
-http-response ^https?:\/\/(twixive\.net|assets\.twixive\.net|api\.twixive\.net|data\.twixive\.net)\/ script-path=https://raw.githubusercontent.com/githubtestpaul/forownuse/f4f77e89eb3622c1dbc06a1eec1a0fe0935385ab/loon/twixive-adblock.js, requires-body=true, timeout=10, tag=TwiXive去广告
+http-response ^https?:\/\/(twixive\.net|assets\.twixive\.net|api\.twixive\.net|data\.twixive\.net)\/ script-path=https://raw.githubusercontent.com/githubtestpaul/forownuse/1645518a3f738f6fbba9fb71b401d1ad282f8fe5/loon/twixive-adblock.js, requires-body=true, timeout=10, tag=TwiXive去广告
 
 [MitM]
 hostname = twixive.net, assets.twixive.net, api.twixive.net, data.twixive.net
