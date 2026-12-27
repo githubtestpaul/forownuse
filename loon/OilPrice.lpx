@@ -1,0 +1,11 @@
+#!name=今日油价
+#!desc=查询所选地区汽油/柴油价格及下轮调价趋势，每天定时通知。地区和运行时间可在插件设置中修改。
+#!author=Muse
+#!icon=https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/26fd.png
+
+[Argument]
+REGION=select,"hainan","beijing","tianjin","hebei","shanxi","neimenggu","liaoning","jilin","heilongjiang","shanghai","jiangsu","zhejiang","anhui","fujian","jiangxi","shandong","henan","hubei","hunan","guangdong","guangxi","chongqing","sichuan","guizhou","yunnan","xizang","gansu","qinghai","ningxia","xinjiang",tag=地区,desc=选择查询油价的省份（拼音）：hainan海南 beijing北京 tianjin天津 hebei河北 shanxi山西 neimenggu内蒙古 liaoning辽宁 jilin吉林 heilongjiang黑龙江 shanghai上海 jiangsu江苏 zhejiang浙江 anhui安徽 fujian福建 jiangxi江西 shandong山东 henan河南 hubei湖北 hunan湖南 guangdong广东 guangxi广西 chongqing重庆 sichuan四川 guizhou贵州 yunnan云南 xizang西藏 gansu甘肃 qinghai青海 ningxia宁夏 xinjiang新疆
+CRONEXP=input,"0 8 * * *",tag=运行时间,desc=CRON表达式，默认每天08:00执行
+
+[Script]
+cron {CRONEXP} script-path=https://raw.githubusercontent.com/githubtestpaul/forownuse/main/loon/oil-price.js, timeout=60, tag=今日油价, argument=[{REGION}]
