@@ -1,11 +1,13 @@
 #!name=今日油价
-#!desc=查询所选地区汽油/柴油价格及下轮调价趋势，每天定时通知。地区和运行时间可在插件设置中修改。
+#!desc=查询所选省份汽油/柴油指导价及下轮调价趋势，并按所选城市和品牌（海湾石油/壳牌）附上当地优惠站实测价，每天定时通知。省份、城市、品牌和运行时间可在插件设置中修改。
 #!author=Muse
 #!icon=https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/26fd.png
 
 [Argument]
-REGION=select,"hainan","beijing","tianjin","hebei","shanxi","neimenggu","liaoning","jilin","heilongjiang","shanghai","jiangsu","zhejiang","anhui","fujian","jiangxi","shandong","henan","hubei","hunan","guangdong","guangxi","chongqing","sichuan","guizhou","yunnan","xizang","gansu","qinghai","ningxia","xinjiang",tag=地区,desc=选择查询油价的省份（拼音）：hainan海南 beijing北京 tianjin天津 hebei河北 shanxi山西 neimenggu内蒙古 liaoning辽宁 jilin吉林 heilongjiang黑龙江 shanghai上海 jiangsu江苏 zhejiang浙江 anhui安徽 fujian福建 jiangxi江西 shandong山东 henan河南 hubei湖北 hunan湖南 guangdong广东 guangxi广西 chongqing重庆 sichuan四川 guizhou贵州 yunnan云南 xizang西藏 gansu甘肃 qinghai青海 ningxia宁夏 xinjiang新疆
+REGION=select,"hainan","beijing","tianjin","hebei","shanxi","neimenggu","liaoning","jilin","heilongjiang","shanghai","jiangsu","zhejiang","anhui","fujian","jiangxi","shandong","henan","hubei","hunan","guangdong","guangxi","chongqing","sichuan","guizhou","yunnan","xizang","gansu","qinghai","ningxia","xinjiang",tag=省份,desc=选择查询指导价的省份（拼音）：hainan海南 beijing北京 tianjin天津 hebei河北 shanxi山西 neimenggu内蒙古 liaoning辽宁 jilin吉林 heilongjiang黑龙江 shanghai上海 jiangsu江苏 zhejiang浙江 anhui安徽 fujian福建 jiangxi江西 shandong山东 henan河南 hubei湖北 hunan湖南 guangdong广东 guangxi广西 chongqing重庆 sichuan四川 guizhou贵州 yunnan云南 xizang西藏 gansu甘肃 qinghai青海 ningxia宁夏 xinjiang新疆
+CITY=select,"海口市","广州市","深圳市","佛山市","东莞市","珠海市","北京市","上海市","天津市","重庆市","成都市","武汉市","长沙市","南京市","杭州市","苏州市","西安市","郑州市","济南市","青岛市","沈阳市","大连市","哈尔滨市","长春市","石家庄市","太原市","合肥市","福州市","厦门市","南昌市","昆明市","贵阳市","南宁市","兰州市","乌鲁木齐市","呼和浩特市","银川市","西宁市","拉萨市","三亚市",tag=城市,desc=选择查询优惠站的城市（数据来自小熊油耗车友实测）
+BRAND=select,"gulf","shell","any","none",tag=优惠品牌,desc=gulf海湾石油 shell壳牌 any不限品牌取最便宜 none不查优惠价
 CRONEXP=input,"0 8 * * *",tag=运行时间,desc=CRON表达式，默认每天08:00执行
 
 [Script]
-cron {CRONEXP} script-path=https://raw.githubusercontent.com/githubtestpaul/forownuse/main/loon/oil-price.js, timeout=60, tag=今日油价, argument=[{REGION}]
+cron {CRONEXP} script-path=https://raw.githubusercontent.com/githubtestpaul/forownuse/main/loon/oil-price.js, timeout=60, tag=今日油价, argument=[{REGION},{CITY},{BRAND}]

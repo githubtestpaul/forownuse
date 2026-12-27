@@ -1,30 +1,59 @@
 // 今日油价（Loon 版，改自 Quantumult 脚本，原作者 @RS0485 / Toperlock）
-// 插件参数：REGION 地区 / CRONEXP 运行时间
-const args = (typeof $argument === "object" && $argument) ? $argument : {};
+// 插件参数：REGION 省份 / CITY 城市 / BRAND 优惠品牌 / CRONEXP 运行时间
+let args = {};
+if (typeof $argument === "object" && $argument) args = $argument;
+else if (typeof $argument === "string" && $argument) { try { args = JSON.parse($argument); } catch (e) {} }
 const region = String(args.REGION || "hainan");
+const city = String(args.CITY || "海口市");
+const brand = String(args.BRAND || "gulf"); // gulf 海湾 / shell 壳牌 / any 不限品牌 / none 不查优惠
 const query_addr = "http://m.qiyoujiage.com/" + region + ".shtml";
+const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 
-function fetchOnce(url) {
+function get(url, direct) {
   return new Promise((resolve) => {
-    $httpClient.get({
-      url: url || query_addr,
-      node: "DIRECT", // 脚本直连数据源，不影响浏览器走代理规则（避免弹窗广告）
-      timeout: 10000,
-      headers: {
-        referer: "http://m.qiyoujiage.com/",
-        "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
-      }
-    }, (err, resp, body) => resolve({ err: err, status: resp ? (resp.status || resp.statusCode) : 0, body: body }));
+    const opt = { url: url, timeout: 10000, headers: { referer: "http://m.qiyoujiage.com/", "user-agent": UA } };
+    if (direct) opt.node = "DIRECT"; // 脚本直连数据源，不影响浏览器走代理规则（避免弹窗广告）
+    $httpClient.get(opt, (err, resp, body) => resolve({ err: err, status: resp ? (resp.status || resp.statusCode) : 0, body: body }));
   });
 }
 
+// 小熊油耗城市页：筛品牌优惠站，取最便宜一家；无则返回当地普遍优惠价
+async function fetchDiscount() {
+  if (brand === "none") return "";
+  const url = "https://www.xiaoxiongyouhao.com/fprice/cityprice.php?city=" + encodeURIComponent(city);
+  let r = await get(url, false);
+  if (r.err || !r.body) r = await get(url, false);
+  if (r.err || !r.body) { console.log("优惠价请求失败 err=" + r.err); return ""; }
+  const html = r.body;
+  const table = html.match(/id="discount-rank-table"[\s\S]*?<\/table>/);
+  const rows = [];
+  if (table) {
+    const re = /<tr>\s*<td>\d+<\/td>\s*<td>([^<]*)<\/td>[\s\S]*?<a[^>]*>([^<]+)<\/a>[\s\S]*?<td>\d+<\/td>\s*<td>([\d.]+)<\/td>/g;
+    let m;
+    while ((m = re.exec(table[0])) !== null) rows.push({ district: m[1].trim(), name: m[2].trim(), price: parseFloat(m[3]) });
+  }
+  const kw = brand === "gulf" ? /海湾|Gulf/i : brand === "shell" ? /壳牌|Shell/i : null;
+  const brandName = brand === "gulf" ? "海湾石油" : brand === "shell" ? "壳牌" : "";
+  const hit = kw ? rows.filter(x => kw.test(x.name)) : rows;
+  console.log(city + " 优惠排名 " + rows.length + " 家，" + (brandName || "不限") + "命中 " + hit.length + " 家");
+  if (hit.length) {
+    hit.sort((a, b) => a.price - b.price);
+    const s = hit[0];
+    return "\n" + (brandName || "最优惠") + " " + s.name + "(" + s.district + ") 92# " + s.price.toFixed(2) + " 元/L";
+  }
+  // 无该品牌站：显示当地普遍优惠价
+  const common = html.match(/92#<\/td>\s*<td>([\d.]+)<\/td>\s*<td>([\d.]+)<\/td>/) || html.match(/92#\s*([\d.]+)\s*([\d.]+)/);
+  if (common) return "\n" + city + "无" + brandName + "优惠数据，普遍优惠价 92# " + common[2] + " 元/L";
+  return brandName ? "\n" + city + "暂无" + brandName + "优惠数据" : "";
+}
+
 (async () => {
-  let r = await fetchOnce();
-  if (r.err || !r.body) { console.log("first fetch failed err=" + r.err + " status=" + r.status + ", retrying"); r = await fetchOnce(); }
+  let r = await get(query_addr, true);
+  if (r.err || !r.body) { console.log("first fetch failed err=" + r.err + " status=" + r.status + ", retrying"); r = await get(query_addr, true); }
   // 直连返回的是广告 iframe 包装页，真实内容在 iframe 地址里
   if (r.body) {
     const iframe = r.body.match(/<iframe[^>]*src="([^"]+)"/);
-    if (iframe) { console.log("following iframe wrapper"); r = await fetchOnce(iframe[1]); }
+    if (iframe) { console.log("following iframe wrapper"); r = await get(iframe[1], true); }
   }
   if (r.err || !r.body) {
     console.log("油价请求失败: " + query_addr + " err=" + r.err);
@@ -53,7 +82,8 @@ function fetchOnce(url) {
   if (prices.length !== 4) {
     $notification.post("⛽ 油价查询", "解析失败", "解析到 " + prices.length + " 条，请检查数据源");
   } else {
-    const content = prices.map(p => p.name + "\t" + p.value).join("\n");
+    let content = prices.map(p => p.name + "\t" + p.value).join("\n");
+    try { content += await fetchDiscount(); } catch (e) { console.log("优惠价异常 " + e); }
     $notification.post("⛽ 油价查询", adjust_date + "\t" + adjust_trend + " " + adjust_value, content);
   }
   $done();
