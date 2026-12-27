@@ -10,6 +10,9 @@ if (body && /<html/i.test(body)) {
   body = body.replace(/<script[^>]*(?:bance\.jp|ad-stir\.com|shinobi\.jp|jp1media\.com)[^>]*>[\s\S]*?<\/script>/gi, "");
   body = body.replace(/<iframe[^>]*(?:bance\.jp|ad-stir\.com|shinobi\.jp|jp1media\.com)[^>]*>[\s\S]*?<\/iframe>/gi, "");
   const inject = `<script>
+    var style = document.createElement('style');
+    style.textContent = 'iframe[src*="bance"],iframe[src*="ad-stir"],iframe[src*="shinobi"],iframe[src*="jp1media"],ins.adsbygoogle,[id^="bnc_ad_"],[id*="ad-stir"],[class*="ad-banner"],[class*="banner-ad"]{display:none!important}';
+    document.head.appendChild(style);
     document.cookie = "bnPopAdSt=stop; path=/; max-age=31536000";
     window.open = function(){ return null; };
     var AD_RE = /bance\\.jp|ad-stir\\.com|shinobi\\.jp|jp1media\\.com/;
@@ -40,6 +43,12 @@ if (body && /<html/i.test(body)) {
         }
       });
       document.querySelectorAll('[id^="bnc_ad_"]').forEach(function(el){ el.remove(); });
+      document.querySelectorAll('iframe').forEach(function(f){
+        if (AD_RE.test(f.src || '')) { var p = f.parentElement; f.remove(); if (p && p.children.length === 0) p.remove(); }
+      });
+      document.querySelectorAll('img').forEach(function(im){
+        if (AD_RE.test(im.src || '')) { var a = im.closest('a'); (a || im).remove(); }
+      });
     }
     new MutationObserver(cleanOverlay).observe(document.documentElement, {childList:true, subtree:true});
   <\/script>`;
