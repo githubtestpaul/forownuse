@@ -16,6 +16,11 @@ if (body && /bance\.jp|ad-stir\.com|shinobi\.jp|jp1media\.com/.test(body) && !/<
   $done({ body: body });
 }
 
+// API 返回的广告配置：删掉含广告域名的字段
+if (body && /^\s*[\[{]/.test(body) && /shinobi|jp1media|ad-stir|bance/i.test(body)) {
+  body = body.replace(/"[^"]*(?:shinobi|jp1media|ad-stir|bance)[^"]*"/gi, '""');
+  $done({ body: body });
+}
 if (body && /<html/i.test(body)) {
   body = body.replace(/<script[^>]*(?:bance\.jp|ad-stir\.com|shinobi\.jp|jp1media\.com)[^>]*>[\s\S]*?<\/script>/gi, "");
   body = body.replace(/<iframe[^>]*(?:bance\.jp|ad-stir\.com|shinobi\.jp|jp1media\.com)[^>]*>[\s\S]*?<\/iframe>/gi, "");
