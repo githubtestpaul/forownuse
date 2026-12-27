@@ -63,24 +63,24 @@ function notify(subtitle, content, attach) {
   $notification.post("老司機論壇", subtitle, content, attach || {});
 }
 
-// 原脚本的图片通知：去草榴图片区随机抓一张图附在通知里
+// 图片通知：从 TwiXive 24h 排行榜随机抓一张图
+// 长按通知看大图（mediaUrl 用大图），点通知跳转到该图片所在页面（openUrl）
 async function fetchRandomImage() {
-  const list = await request("get", "https://t66y.com/thread0806.php?fid=26");
-  const links = [];
-  const re = /<tr class="tr3 t_one tac">[\s\S]*?<a[^>]*href="([^"]+)"/g;
+  const page = await request("get", "https://twixive.net/ranking/24h");
+  const items = [];
+  const re = /<a[^>]*href="([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S])*?<img[^>]*src="(https:\/\/pbs\.twimg\.com[^"]+)"/g;
   let m;
-  while ((m = re.exec(list.body)) !== null) links.push(m[1]);
-  console.log("草榴帖子链接 " + links.length + " 条");
-  if (!links.length) return null;
-  const url = "https://t66y.com/" + links[Math.floor(Math.random() * links.length)].replace(/^\//, "");
-  const page = await request("get", url);
-  const imgs = [];
-  const ire = /<img[^>]*(?:ess-data|src)="(https?:[^"]+)"/g;
-  while ((m = ire.exec(page.body)) !== null) imgs.push(m[1]);
-  const download = (page.body.match(/id="rmlink"[^>]*href="([^"]+)"/) || page.body.match(/href="([^"]+)"[^>]*id="rmlink"/) || [])[1];
-  console.log("帖子图片 " + imgs.length + " 张");
-  if (!imgs.length) return null;
-  return { mediaUrl: imgs[Math.floor(Math.random() * imgs.length)], openUrl: download || url };
+  while ((m = re.exec(page.body)) !== null) items.push({ link: m[1], img: m[2] });
+  if (!items.length) { // 兜底：只有图片没有链接包裹时
+    const ire = /<img[^>]*src="(https:\/\/pbs\.twimg\.com[^"]+)"/g;
+    while ((m = ire.exec(page.body)) !== null) items.push({ link: "https://twixive.net/ranking/24h", img: m[1] });
+  }
+  console.log("TwiXive 排行榜图片 " + items.length + " 张");
+  if (!items.length) return null;
+  const pick = items[Math.floor(Math.random() * items.length)];
+  const mediaUrl = pick.img.replace(/name=\w+/, "name=large");
+  const openUrl = pick.link.startsWith("http") ? pick.link : "https://twixive.net" + (pick.link.startsWith("/") ? "" : "/") + pick.link;
+  return { mediaUrl: mediaUrl, openUrl: openUrl };
 }
 
 function stripTags(html) {
