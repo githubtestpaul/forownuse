@@ -78,7 +78,7 @@ async function fetchRandomImage() {
   console.log("TwiXive 排行榜图片 " + items.length + " 张");
   if (!items.length) return null;
   const pick = items[Math.floor(Math.random() * items.length)];
-  const mediaUrl = pick.img.replace(/name=\w+/, "name=large");
+  const mediaUrl = pick.img.replace(/&amp;/g, "&").replace(/name=\w+/, "name=large");
   const openUrl = pick.link.startsWith("http") ? pick.link : "https://twixive.net" + (pick.link.startsWith("/") ? "" : "/") + pick.link;
   return { mediaUrl: mediaUrl, openUrl: openUrl };
 }
