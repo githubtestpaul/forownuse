@@ -11,6 +11,7 @@ const USERNAME = String(args.USERNAME || "");
 const PASSWORD = String(args.PASSWORD || "");
 const ANSWER = String(args.ANSWER || "");
 const COOKIE_ARG = String(args.COOKIE || "");
+const WITH_IMAGE = args.IMAGE !== false && String(args.IMAGE) !== "false";
 const BASE = "https://www.javbus.com/forum/";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36";
 
@@ -58,8 +59,28 @@ function request(method, url, body) {
   });
 }
 
-function notify(subtitle, content) {
-  $notification.post("老司機論壇", subtitle, content);
+function notify(subtitle, content, attach) {
+  $notification.post("老司機論壇", subtitle, content, attach || {});
+}
+
+// 原脚本的图片通知：去草榴图片区随机抓一张图附在通知里
+async function fetchRandomImage() {
+  const list = await request("get", "https://t66y.com/thread0806.php?fid=26");
+  const links = [];
+  const re = /<tr class="tr3 t_one tac">[\s\S]*?<a[^>]*href="([^"]+)"/g;
+  let m;
+  while ((m = re.exec(list.body)) !== null) links.push(m[1]);
+  console.log("草榴帖子链接 " + links.length + " 条");
+  if (!links.length) return null;
+  const url = "https://t66y.com/" + links[Math.floor(Math.random() * links.length)].replace(/^\//, "");
+  const page = await request("get", url);
+  const imgs = [];
+  const ire = /<img[^>]*(?:ess-data|src)="(https?:[^"]+)"/g;
+  while ((m = ire.exec(page.body)) !== null) imgs.push(m[1]);
+  const download = (page.body.match(/id="rmlink"[^>]*href="([^"]+)"/) || page.body.match(/href="([^"]+)"[^>]*id="rmlink"/) || [])[1];
+  console.log("帖子图片 " + imgs.length + " 张");
+  if (!imgs.length) return null;
+  return { mediaUrl: imgs[Math.floor(Math.random() * imgs.length)], openUrl: download || url };
 }
 
 function stripTags(html) {
@@ -153,7 +174,9 @@ async function fetchCreditLog() {
     if (log[1]) lines.push("🎉總次數: " + log[1]);
     base.forEach(item => lines.push(item));
     if (log[3]) lines.push("🕒最後獎勵時間: " + log[3]);
-    notify("签到成功", lines.join("\n"));
+    let attach = {};
+    if (WITH_IMAGE) { try { attach = (await fetchRandomImage()) || {}; } catch (e) { console.log("图片抓取失败 " + e.message); } }
+    notify("签到成功", lines.join("\n"), attach);
   } catch (e) {
     console.log("失败: " + e.message);
     notify("⚠️签到失败", e.message);

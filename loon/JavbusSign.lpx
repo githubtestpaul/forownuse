@@ -8,7 +8,8 @@ COOKIE=input,"",tag=Cookie,desc=优先用Cookie签到（auth和saltkey两项即�
 USERNAME=input,"",tag=账号,desc=巴士论坛用户名
 PASSWORD=input,"",tag=密码,desc=巴士论坛密码（明文保存在配置中）
 ANSWER=input,"",tag=安全提问答案,desc=设置了安全提问才需要填，没有留空
+IMAGE=switch,"true","false",tag=图片通知,desc=签到成功通知附带一张随机图片（原脚本同款）
 CRONEXP=input,"0 6 * * *",tag=运行时间,desc=CRON表达式，默认每天06:00执行
 
 [Script]
-cron {CRONEXP} script-path=https://raw.githubusercontent.com/githubtestpaul/forownuse/main/loon/javbus-sign.js, timeout=60, tag=巴士论坛签到, argument=[{COOKIE},{USERNAME},{PASSWORD},{ANSWER}]
+cron {CRONEXP} script-path=https://raw.githubusercontent.com/githubtestpaul/forownuse/main/loon/javbus-sign.js, timeout=60, tag=巴士论坛签到, argument=[{COOKIE},{USERNAME},{PASSWORD},{ANSWER},{IMAGE}]
