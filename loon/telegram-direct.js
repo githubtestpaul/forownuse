@@ -51,8 +51,9 @@ async function fetchChannel(channel) {
   try { seen = JSON.parse($persistentStore.read(seenKey) || "[]"); } catch (e) {}
   const fresh = alwaysNotice ? medias : medias.filter(u => seen.indexOf(u) === -1);
   const toPush = fresh.slice(-maxMedias);
-  toPush.forEach(u => {
-    $notification.post("[Telegram] " + channelName, "", "", { openUrl: "https://t.me/s/" + channel, mediaUrl: u });
+  toPush.forEach((u, i) => {
+    // 错开 2 秒并带序号，避免 iOS 把同标题通知合并/吞掉
+    $notification.post("[Telegram] " + channelName, (i + 1) + "/" + toPush.length, "", { openUrl: "https://t.me/s/" + channel, mediaUrl: u }, i * 2);
   });
   console.log(channelName + " 解析到 " + medias.length + " 张，推送 " + toPush.length + " 张");
   $persistentStore.write(JSON.stringify(medias.slice(-100)), seenKey);
