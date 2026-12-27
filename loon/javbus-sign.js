@@ -127,7 +127,11 @@ async function fetchCreditLog() {
 (async () => {
   try {
     // 优先用 cookie：参数里填的 > 上次密码登录保存的
-    seedCookie(COOKIE_ARG || $persistentStore.read("javbus_cookie") || "");
+    let storedCookie = $persistentStore.read("javbus_cookie") || "";
+    if (!storedCookie) { // 兼容原脚本抓包保存的 javbus_users
+      try { const us = JSON.parse($persistentStore.read("javbus_users") || "[]"); if (us.length) storedCookie = us[0].cookie || ""; } catch (e) {}
+    }
+    seedCookie(COOKIE_ARG || storedCookie);
     let base, log, via = "cookie";
     try {
       if (!authCookieString()) throw new Error("no cookie");
