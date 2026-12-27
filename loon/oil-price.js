@@ -43,7 +43,7 @@ async function fetchDiscount() {
   }
   // 优惠排名无该品牌：去人气排名找该品牌站点页，抓实测价
   if (kw) {
-    const pop = html.match(/人气排名[\s\S]*?<\/table>/);
+    const pop = html.match(/id="popular-rank-table"[\s\S]*?<\/table>/);
     const stations = [];
     if (pop) {
       const re2 = /<a href="\/station\/station_home\.php\?rid=(\d+)">([^<]+)<\/a>/g;
