@@ -1,26 +1,50 @@
-// TwiXive 广告拦截：去掉广告脚本标签 + 注入弹窗拦截
-// 广告域名（bance.jp / ad-stir.com / shinobi.jp / jp1media.com）已被规则 REJECT，
-// 但页面内嵌脚本仍会 window.open 出空白页，这里从源头掐掉。
+// TwiXive 广告拦截
+// 广告由页面 JS 动态注入（bance popunder 等），域名已被规则 REJECT，
+// 但透明层仍会触发跳转空白页。这里在页面脚本运行前注入拦截：
+// 1. 种下 bnPopAdSt=stop cookie，bance 代码自检到就不再注入
+// 2. 拦截广告 script 的动态插入
+// 3. 禁止 window.open 和外站 _blank 跳转
+// 4. 移除全屏透明覆盖层
 let body = $response.body || "";
 if (body && /<html/i.test(body)) {
-  // 删除广告相关 script / iframe 标签
   body = body.replace(/<script[^>]*(?:bance\.jp|ad-stir\.com|shinobi\.jp|jp1media\.com)[^>]*>[\s\S]*?<\/script>/gi, "");
   body = body.replace(/<iframe[^>]*(?:bance\.jp|ad-stir\.com|shinobi\.jp|jp1media\.com)[^>]*>[\s\S]*?<\/iframe>/gi, "");
-  // 注入弹窗拦截：禁止 window.open，移除全屏透明点击层
   const inject = `<script>
+    document.cookie = "bnPopAdSt=stop; path=/; max-age=31536000";
     window.open = function(){ return null; };
+    var AD_RE = /bance\\.jp|ad-stir\\.com|shinobi\\.jp|jp1media\\.com/;
+    var _append = Node.prototype.appendChild;
+    Node.prototype.appendChild = function(node){
+      if (node && node.tagName === 'SCRIPT' && AD_RE.test(node.src || '')) return node;
+      if (node && node.tagName === 'IFRAME' && AD_RE.test(node.src || '')) return node;
+      return _append.call(this, node);
+    };
+    var _insert = Node.prototype.insertBefore;
+    Node.prototype.insertBefore = function(node, ref){
+      if (node && (node.tagName === 'SCRIPT' || node.tagName === 'IFRAME') && AD_RE.test(node.src || '')) return node;
+      return _insert.call(this, node, ref);
+    };
     document.addEventListener('click', function(e){
-      var t = e.target;
-      if (t && t.tagName === 'A' && t.target === '_blank' && !/twixive\\.net|twimg\\.com|x\\.com|twitter\\.com/.test(t.href)) {
+      var t = e.target.closest ? e.target.closest('a') : null;
+      if (t && t.target === '_blank' && !/twixive\\.net|twimg\\.com|x\\.com|twitter\\.com/.test(t.href)) {
         e.preventDefault(); e.stopPropagation();
       }
     }, true);
-    new MutationObserver(function(){
-      document.querySelectorAll('a[target="_blank"]').forEach(function(a){
-        if (!/twixive\\.net|twimg\\.com|x\\.com|twitter\\.com/.test(a.href)) a.removeAttribute('target');
+    function cleanOverlay(){
+      document.querySelectorAll('div,iframe,a').forEach(function(el){
+        var s = getComputedStyle(el);
+        if (s.position === 'fixed' && parseInt(s.zIndex || 0) > 999 &&
+            el.offsetWidth >= innerWidth * 0.9 && el.offsetHeight >= innerHeight * 0.9 &&
+            !el.querySelector('img,video')) {
+          el.remove();
+        }
       });
-    }).observe(document.documentElement, {childList:true, subtree:true});
+      document.querySelectorAll('[id^="bnc_ad_"]').forEach(function(el){ el.remove(); });
+    }
+    new MutationObserver(cleanOverlay).observe(document.documentElement, {childList:true, subtree:true});
   <\/script>`;
-  body = body.replace(/<\/head>/i, inject + "</head>");
+  // 注入到 head 最前面，赶在页面脚本之前执行
+  if (/<head[^>]*>/i.test(body)) body = body.replace(/<head[^>]*>/i, m => m + inject);
+  else body = inject + body;
 }
 $done({ body: body });
