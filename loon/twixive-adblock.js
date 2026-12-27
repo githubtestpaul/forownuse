@@ -1,6 +1,6 @@
 // TwiXive 广告拦截
-if (/<html/i.test(body)) $notification.post("TwiXive去广告已运行","",($request.url||"").slice(0,80)+" len="+body.length);
 let body = $response.body || "";
+if (/<html/i.test(body)) $notification.post("TwiXive去广告已运行","",($request.url||"").slice(0,80)+" len="+body.length);
 // 广告逻辑在 JS chunk 里：直接把广告域名改成无效地址
 if (body && /bance\.jp|ad-stir\.com|shinobi\.jp|jp1media\.com/.test(body) && !/<html/i.test(body) && !/^\s*[\[{]/.test(body)) {
   body = body.replace(/js\.ssp\.bance\.jp/g, "invalid.invalid")
