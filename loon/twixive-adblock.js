@@ -6,6 +6,7 @@
 // 3. 禁止 window.open 和外站 _blank 跳转
 // 4. 移除全屏透明覆盖层
 let body = $response.body || "";
+$notification.post("TwiXive去广告已运行","","len="+body.length);
 if (body && /<html/i.test(body)) {
   body = body.replace(/<script[^>]*(?:bance\.jp|ad-stir\.com|shinobi\.jp|jp1media\.com)[^>]*>[\s\S]*?<\/script>/gi, "");
   body = body.replace(/<iframe[^>]*(?:bance\.jp|ad-stir\.com|shinobi\.jp|jp1media\.com)[^>]*>[\s\S]*?<\/iframe>/gi, "");
