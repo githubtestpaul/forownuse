@@ -4,7 +4,7 @@
 #!icon=https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f41d.png
 
 [Script]
-http-response ^https?:\/\/twixive\.net\/, tag=TwiXive去广告, script-path=https://raw.githubusercontent.com/githubtestpaul/forownuse/main/loon/twixive-adblock.js, requires-body=1, max-size=0, timeout=10
+http-response ^https?:\/\/twixive\.net\/, tag=TwiXive去广告, script-path=https://raw.githubusercontent.com/githubtestpaul/forownuse/main/loon/twixive-adblock.js?v=3, requires-body=1, max-size=0, timeout=10
 
 [MITM]
 hostname = twixive.net
