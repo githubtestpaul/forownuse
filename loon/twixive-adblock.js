@@ -6,7 +6,16 @@
 // 3. 禁止 window.open 和外站 _blank 跳转
 // 4. 移除全屏透明覆盖层
 let body = $response.body || "";
-$notification.post("TwiXive去广告已运行","","len="+body.length);
+// 广告逻辑在 JS chunk 里：直接把广告域名改成无效地址
+if (body && /bance\.jp|ad-stir\.com|shinobi\.jp|jp1media\.com/.test(body) && !/<html/i.test(body)) {
+  body = body.replace(/js\.ssp\.bance\.jp/g, "invalid.invalid")
+             .replace(/tr\.dsp\.bance\.jp/g, "invalid.invalid")
+             .replace(/bypass\.ad-stir\.com/g, "invalid.invalid")
+             .replace(/sync\.shinobi\.jp/g, "invalid.invalid")
+             .replace(/server\.jp1media\.com/g, "invalid.invalid");
+  $done({ body: body });
+}
+
 if (body && /<html/i.test(body)) {
   body = body.replace(/<script[^>]*(?:bance\.jp|ad-stir\.com|shinobi\.jp|jp1media\.com)[^>]*>[\s\S]*?<\/script>/gi, "");
   body = body.replace(/<iframe[^>]*(?:bance\.jp|ad-stir\.com|shinobi\.jp|jp1media\.com)[^>]*>[\s\S]*?<\/iframe>/gi, "");
