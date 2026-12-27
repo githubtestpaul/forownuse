@@ -1,0 +1,12 @@
+#!name=TG频道图片推送
+#!desc=直连 t.me 解析频道最新图片并以媒体通知推送，不依赖 RSSHub。频道、数量、定时均可在插件设置中修改。
+#!author=Muse
+
+[Argument]
+CHANNELS=input,"xqsranimegif",tag=频道ID,desc=图片源频道，多个用英文逗号分隔，如 xqsranimegif,channel2
+MAX_MEDIAS=input,3,tag=每频道推送数量,desc=每次运行每频道最多推送的图片数
+ALWAYS_NOTICE=switch,"false","true",tag=重复推送,desc=开启后每次都推送最新图片，关闭则只推没推过的新图片
+CRONEXP=input,"45 10 * * *",tag=定时,desc=CRON表达式，默认每天10:45执行
+
+[Script]
+cron {CRONEXP} script-path=telegram-direct.js, timeout=60, tag=TG图片推送, argument=[{CHANNELS},{MAX_MEDIAS},{ALWAYS_NOTICE}]
