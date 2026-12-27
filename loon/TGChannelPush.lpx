@@ -1,6 +1,7 @@
 #!name=TG频道图片推送
 #!desc=直连 t.me 解析频道最新图片并以媒体通知推送，不依赖 RSSHub。频道、数量、定时均可在插件设置中修改。
 #!author=Muse
+#!icon=https://raw.githubusercontent.com/githubtestpaul/forownuse/main/loon/tg-nsfw.png
 
 [Argument]
 CHANNELS=input,"xqsranimegif",tag=频道ID,desc=图片源频道，多个用英文逗号分隔，如 xqsranimegif,channel2
