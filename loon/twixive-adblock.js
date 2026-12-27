@@ -21,30 +21,4 @@ if (body && /^\s*[\[{]/.test(body) && /shinobi|jp1media|ad-stir|bance/i.test(bod
   body = body.replace(/"[^"]*(?:shinobi|jp1media|ad-stir|bance)[^"]*"/gi, '""');
   $done({ body: body });
 }
-if (body && /<html/i.test(body)) {
-  body = body.replace(/<script[^>]*(?:bance\.jp|ad-stir\.com|shinobi\.jp|jp1media\.com)[^>]*>[\s\S]*?<\/script>/gi, "");
-  body = body.replace(/<iframe[^>]*(?:bance\.jp|ad-stir\.com|shinobi\.jp|jp1media\.com)[^>]*>[\s\S]*?<\/iframe>/gi, "");
-  const inject = `<script>
-    var style = document.createElement('style');
-    style.textContent = 'iframe[src*="bance"],iframe[src*="ad-stir"],iframe[src*="shinobi"],iframe[src*="jp1media"],ins.adsbygoogle,[id^="bnc_ad_"],[id*="ad-stir"],[class*="ad-banner"],[class*="banner-ad"]{display:none!important}';
-    document.head.appendChild(style);
-    document.cookie = "bnPopAdSt=stop; path=/; max-age=31536000";
-    window.open = function(){ return null; };
-    var AD_RE = /bance\\.jp|ad-stir\\.com|shinobi\\.jp|jp1media\\.com/;
-    var _append = Node.prototype.appendChild;
-    Node.prototype.appendChild = function(node){
-      if (node && node.tagName === 'SCRIPT' && AD_RE.test(node.src || '')) return node;
-      if (node && node.tagName === 'IFRAME' && AD_RE.test(node.src || '')) return node;
-      return _append.call(this, node);
-    };
-    var _insert = Node.prototype.insertBefore;
-    Node.prototype.insertBefore = function(node, ref){
-      if (node && (node.tagName === 'SCRIPT' || node.tagName === 'IFRAME') && AD_RE.test(node.src || '')) return node;
-      return _insert.call(this, node, ref);
-    };
-  <\/script>`;
-  // 注入到 head 最前面，赶在页面脚本之前执行
-  if (/<head[^>]*>/i.test(body)) body = body.replace(/<head[^>]*>/i, m => m + inject);
-  else body = inject + body;
-}
 $done({ body: body });
