@@ -73,15 +73,16 @@ async function fetchRandomImage() {
   while ((m = re.exec(page.body)) !== null) { if (/video_thumb/.test(m[2])) items.push({ link: m[1], img: m[2] }); }
   if (!items.length) { // 兜底：只有图片没有链接包裹时
     const ire = /<img[^>]*src="(https:\/\/pbs\.twimg\.com[^"]+)"/g;
-    while ((m = ire.exec(page.body)) !== null) items.push({ link: "https://twixive.net/ranking/24h", img: m[1] });
+    while ((m = ire.exec(page.body)) !== null) { if (/video_thumb/.test(m[1])) items.push({ link: "https://twixive.net/ranking/24h", img: m[1] }); }
   }
-  console.log("TwiXive 排行榜图片 " + items.length + " 张");
+  console.log("TwiXive 排行榜封面图 " + items.length + " 张");
   if (!items.length) return null;
   const pick = items[Math.floor(Math.random() * items.length)];
   let mediaUrl = pick.img.replace(/&amp;/g, "&").split(" ")[0];
   if (!/\.jpg\?/.test(mediaUrl)) mediaUrl = mediaUrl.replace("?", ".jpg?");
   mediaUrl = mediaUrl.replace(/name=\w+/, "name=large");
   const openUrl = pick.link.startsWith("http") ? pick.link : "https://twixive.net" + (pick.link.startsWith("/") ? "" : "/") + pick.link;
+  console.log("选中图片: " + mediaUrl);
   return { mediaUrl: mediaUrl, openUrl: openUrl };
 }
 
