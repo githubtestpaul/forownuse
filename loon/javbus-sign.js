@@ -78,7 +78,7 @@ async function fetchRandomImage() {
   console.log("TwiXive 排行榜图片 " + items.length + " 张");
   if (!items.length) return null;
   const pick = items[Math.floor(Math.random() * items.length)];
-  const mediaUrl = pick.img.replace(/&amp;/g, "&").replace(/name=\w+/, "name=large");
+  const mediaUrl = pick.img.replace(/&amp;/g, "&").replace(/name=\w+/, "name=orig");
   const openUrl = pick.link.startsWith("http") ? pick.link : "https://twixive.net" + (pick.link.startsWith("/") ? "" : "/") + pick.link;
   return { mediaUrl: mediaUrl, openUrl: openUrl };
 }
@@ -124,9 +124,9 @@ async function fetchCreditBase() {
   const resp = await request("get", BASE + "home.php?mod=spacecp&ac=credit&op=base");
   if (!/我的里程/.test(resp.body)) throw new Error("积分页打开失败，登录状态可能已失效");
   const items = [];
-  const re = /<li>([\s\S]*?)<\/li>/g;
+  const re = /<li[^>]*>([\s\S]*?)<\/li>/g;
   let m;
-  const ul = (resp.body.match(/<ul class="creditl">([\s\S]*?)<\/ul>/) || [])[1] || "";
+  const ul = (resp.body.match(/<ul class="creditl[^"]*">([\s\S]*?)<\/ul>/) || [])[1] || "";
   while ((m = re.exec(ul)) !== null) items.push(stripTags(m[1]));
   console.log("积分总览: " + items.join(" | "));
   return items;
@@ -170,10 +170,15 @@ async function fetchCreditLog() {
       log = await fetchCreditLog();
     }
     console.log("签到方式: " + via);
-    const lines = USERNAME ? ["用户名: " + USERNAME] : [];
+    const money = (base.find(i => /金錢/.test(i)) || "").replace(/[^0-9]/g, "");
+    const mileage = (base.find(i => /總里程/.test(i)) || base[1] || "").match(/里程:\s*([0-9]+)/);
+    const lastTime = log.find(c => /\d{4}-\d{2}-\d{2}/.test(c)) || "";
+    const lines = [];
+    if (USERNAME) lines.push("用户名: " + USERNAME);
     if (log[1]) lines.push("🎉總次數: " + log[1]);
-    base.forEach(item => lines.push(item));
-    if (log[3]) lines.push("🕒最後獎勵時間: " + log[3]);
+    if (money) lines.push("💰金錢: " + money);
+    if (mileage) lines.push("🚗總里程: " + mileage[1]);
+    if (lastTime) lines.push("🕒最後獎勵時間: " + lastTime);
     let attach = {};
     if (WITH_IMAGE) { try { attach = (await fetchRandomImage()) || {}; } catch (e) { console.log("图片抓取失败 " + e.message); } }
     notify("签到成功", lines.join("\n"), attach);
