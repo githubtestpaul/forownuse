@@ -12,4 +12,4 @@ IMAGE=switch,"true","false",tag=图片通知,desc=签到成功通知附带一张
 CRONEXP=input,"0 6 * * *",tag=运行时间,desc=CRON表达式，默认每天06:00执行
 
 [Script]
-cron {CRONEXP} script-path=https://raw.githubusercontent.com/githubtestpaul/forownuse/147792733b42d7d1d93794feb87cc93ca665a978/loon/javbus-sign.js, timeout=60, tag=巴士论坛签到, argument=[{COOKIE},{USERNAME},{PASSWORD},{ANSWER},{IMAGE}]
+cron {CRONEXP} script-path=https://raw.githubusercontent.com/githubtestpaul/forownuse/c50656ab056e3d81115edbfd2dac14876c196fb8/loon/javbus-sign.js, timeout=60, tag=巴士论坛签到, argument=[{COOKIE},{USERNAME},{PASSWORD},{ANSWER},{IMAGE}]
