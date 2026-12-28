@@ -1,0 +1,19 @@
+#!name = 香港抖音去广告补充
+#!desc = 补充 kelee 香港抖音去广告未覆盖的变体主机（lf/jj/gl2 等），复写逻辑与原插件一致。需与原插件同时启用，开启 MITM 并信任证书。
+#!author = Muse
+#!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png
+#!tag = 去广告
+
+[Rule]
+AND,((DOMAIN-SUFFIX, amemv.com), (PROTOCOL, UDP), (DEST-PORT, 443)),REJECT
+AND,((DOMAIN-SUFFIX, snssdk.com), (PROTOCOL, UDP), (DEST-PORT, 443)),REJECT
+
+[Rewrite]
+request if ${url} ~= /^https:\/\/(api[56]-normal-[a-z0-9-]+\.amemv\.com|api-normal-m\.amemv\.com)\/api\/ad\//i then reject(404)
+response if ${url} ~= /^https:\/\/(api[56]-normal-[a-z0-9-]+\.amemv\.com|api-normal-m\.amemv\.com)\/aweme\/homepage\/sidebar_data\/\?/i then response.json.delete(["data_map.recently_apps", "data_map.recently_users"])
+response if ${url} ~= /^https:\/\/(api[56]-normal-[a-z0-9-]+\.amemv\.com|api-normal-m\.amemv\.com)\/aweme\/homepage\/render\/\?/i then response.json.delete("data.tab_config")
+response if ${url} ~= /^https:\/\/(api[56]-normal-[a-z0-9-]+\.amemv\.com|api-normal-m\.amemv\.com)\/aweme\/homepage\/render\/\?/i then response.json.jq(".data.tab_list[]? |= (if .extra.side_bar.modules != null then .extra.side_bar.modules[]?.items[]? |= (if .data.first_page_module?.module_title == \"常用功能\" then .data={} else . end) else . end) | .data.tab_list |= map(if .extra.tab_list != null then .extra.tab_list |= map(select(.tab_id | IN(\"homepage_tablive\", \"homepage_follow\", \"homepage_hot_container\"))) else . end) | .data.tab_list |= map(select(.extra.tab_list != null and (.extra.tab_list | length > 0)))")
+response if ${url} ~= /^https:\/\/(api[56]-normal-[a-z0-9-]+\.amemv\.com|api-normal-m\.amemv\.com)\/tfe\/api\/request_combine\/v1\/\?need_personal_recommend/i then response.json.replace(["data[\"/service/settings/v3/\"].body.data.settings.homepage_two_session_tab_skin_2025", "data[\"/service/settings/v3/\"].body.data.settings.homepage_tab_skin_enable"], [false, false])
+
+[MitM]
+hostname = api5-normal-lf.amemv.com, api5-normal-m-jj.amemv.com, api5-normal-gl2.amemv.com, api5-normal-m-zjg.amemv.com, api6-normal-lf.amemv.com, api6-normal-m-jj.amemv.com, api-normal-m.amemv.com
