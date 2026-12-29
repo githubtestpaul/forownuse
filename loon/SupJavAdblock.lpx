@@ -1,0 +1,14 @@
+#!name = SupJav去弹窗
+#!desc = SupJav (supjav.com/supjav.blog) 禁用点击弹窗、拦截透明点击层。需要开启 MITM 并信任证书。
+#!author = Muse
+#!icon = https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f41d.png
+#!tag = 去广告
+
+[Rule]
+DOMAIN-SUFFIX, brigadedelegatesandbox.com, REJECT
+
+[Script]
+http-response ^https?:\/\/(www\.)?supjav\.(com|blog)\/ script-path=https://raw.githubusercontent.com/githubtestpaul/forownuse/main/loon/supjav-adblock-v1.js, requires-body=true, timeout=10, tag=SupJav去弹窗
+
+[MitM]
+hostname = supjav.com, www.supjav.com, supjav.blog, www.supjav.blog
