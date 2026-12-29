@@ -8,7 +8,7 @@
 DOMAIN-SUFFIX, brigadedelegatesandbox.com, REJECT
 
 [Script]
-http-response ^https?:\/\/(www\.)?(supjav\.(com|blog)|supremejav\.com)\/ script-path=https://raw.githubusercontent.com/githubtestpaul/forownuse/main/loon/supjav-adblock-v2.js, requires-body=true, timeout=10, tag=SupJav去弹窗
+http-response ^https?:\/\/([a-z0-9-]+\.)?(supjav\.(com|blog)|supremejav\.com)\/ script-path=https://raw.githubusercontent.com/githubtestpaul/forownuse/main/loon/supjav-adblock-v2.js, requires-body=true, timeout=10, tag=SupJav去弹窗
 
 [MitM]
 hostname = supjav.com, www.supjav.com, supjav.blog, www.supjav.blog, supremejav.com, *.supremejav.com
