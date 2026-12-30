@@ -1,0 +1,53 @@
+# Egern 模块(部分移植): Spotify 去广告 (原作者 devchristian1337)
+# 原插件: https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Plugins/Spotify.lpx
+# 已移植: aet 域名 REJECT、删 if-none-match、pendragon/广告端点 reject、可选隐藏项、gabo 空响应。
+# 未移植(无法): bootstrap/customize/remote-config 的 protobuf 改写及 browsita/casita/scrollsita 二进制改写
+#   —— 原脚本为 terser 压缩 + binary-body-mode 处理 protobuf, Egern ctx 仅文本/JSON body, 无二进制通道;
+#   因此 Premium 功能解锁与搜索/首页/滚动广告清理不生效, 仅广告端点拦截部分有效。
+# QUIC 规则 AND((DOMAIN-SUFFIX,spotify.com),(PROTOCOL,QUIC)) 无对应 Egern 规则类型, 未移植。
+# 导入时 script_url 改为实际 URL/本地路径
+name: "Spotify (部分移植)"
+description: "Removes Spotify ads (partial: ad endpoints only, no protobuf premium patch)"
+author: "devchristian1337"
+homepage: "https://github.com/devchristian1337/loon-plugins/blob/main/README.md"
+icon: "https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/App-Icons/spotify.png"
+env_schema:
+  hide_discovery_feed: {name: "Hide discovery feed", options: ["true", "false"], default_value: "true"}
+  hide_membership_info: {name: "Hide membership info", options: ["true", "false"], default_value: "true"}
+  hide_ai_dj: {name: "Hide AI DJ", options: ["true", "false"], default_value: "true"}
+  hide_podcast_recs: {name: "Hide podcast recommendations", description: "未移植: 依赖 casita 二进制改写", options: ["true", "false"], default_value: "false"}
+rules:
+  - domain:
+      match: "aet.spotify.com"
+      policy: REJECT
+header_rewrites:
+  - delete:
+      match: "^https://(spclient\\.wg\\.spotify\\.com|.*-spclient\\.spotify\\.com(:443)?)/user-customization-service/v1/customize"
+      name: "if-none-match"
+      type: request
+  - delete:
+      match: "^https://(?:spclient\\.wg|[\\w-]+-spclient)\\.spotify\\.com(?::443)?/(?:remote-config-resolver/v\\d+/configuration|nebula/v\\d+/configuration/attributes)(?:\\?[^#]*)?$"
+      name: "if-none-match"
+      type: request
+url_rewrites:
+  - match: "^https://(spclient\\.wg|.*-spclient)\\.spotify\\.com(:443)?/pendragon"
+    location: "https://reject/"
+    status_code: 307
+  - match: "^https://(?:spclient\\.wg|[\\w-]+-spclient)\\.spotify\\.com(?::443)?/(?:ads/|ad-logic/|[^?#]*/ad-on-app-open|premium-marketing/upsellOffer)"
+    location: "https://reject/"
+    status_code: 307
+scriptings:
+  - http_request:
+      name: "Spotify gabo + optional hides"
+      match: "^https://(.*-spclient\\.spotify\\.com(:443)?|spclient\\.wg\\.spotify\\.com)/(gabo-receiver-service|watch-feed-entrypoints/|pam-view-service/)"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/spotify-partial.js"
+      timeout: 10
+  - http_request:
+      name: "Spotify hide AI DJ"
+      match: "37i9dQZF1EYkqdzj48dyYq"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/spotify-partial.js"
+      timeout: 10
+mitm:
+  hostnames:
+    - "spclient.wg.spotify.com"
+    - "*spclient.spotify.com"

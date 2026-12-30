@@ -1,0 +1,22 @@
+# Egern 模块: 学习网站 (移植自 chengkongyiban/Loon 的 xuexi.plugin, 原作者 @ddgksf2013)
+# 原插件: https://raw.githubusercontent.com/chengkongyiban/Loon/main/Loon-Gallery/xuexi.plugin
+# 导入: 本文件与 xuexi.js 同目录, script_url 改为实际 URL/本地路径
+name: "学习网站"
+description: "好好学习天天向上 (PornHub 网页优化: 拦 _xa/ads + 注入优化 CSS)"
+author: "@ddgksf2013"
+homepage: "https://ddgksf2013.notion.site/ddgksf2013/Cuttlefish-37a8a0cfac2247609d408db3d963c6d2"
+icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png"
+scriptings:
+  - http_request:
+      name: "pornhub ads reject-dict"
+      match: "^https://(cn|www)\\.pornhub\\.com/_xa/ads"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/xuexi.js"
+      timeout: 10
+body_rewrites:
+  - response_regex:
+      match: "^https?://(cn|www)\\.pornhub\\.com/($|(view|video).*$)"
+      find: "<head>"
+      replace: '<head><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ddgksf2013/Cuttlefish@v0.3/Html/CSS/pornhub.css" type="text/css">'
+mitm:
+  hostnames:
+    - "*pornhub.com"

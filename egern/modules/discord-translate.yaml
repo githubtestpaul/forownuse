@@ -1,0 +1,46 @@
+# Egern 模块: Discord Translate v1.24 (移植自 Duncan588/LoonFakeNitro, 默认参数: zh-CN / auto 引擎 / 无 AI key 走谷歌)
+# 原插件: https://raw.githubusercontent.com/Duncan588/LoonFakeNitro/refs/tags/v1.24/loon/Discord.Translate.plugin
+# AI key 留空手动填, 切勿把真实 key 写进公开文件。导入时 script_url 改为实际 URL/本地路径
+name: "Discord Translate"
+description: "Discord 实时翻译 V1.24 (Egern 移植, 核心逻辑)"
+author: "DiscordLoon"
+homepage: "https://github.com/Duncan588/LoonFakeNitro"
+icon: "https://raw.githubusercontent.com/Duncan588/LoonFakeNitro/main/assets/discord-translate.jpg"
+env_schema:
+  enabled: {name: "启用插件", options: ["true", "false"], default_value: "true"}
+  target_lang: {name: "目标语言", options: ["zh-CN", "en", "ja", "ko", "fr", "de", "es", "ru", "pt", "th", "vi"], default_value: "zh-CN"}
+  engine: {name: "引擎", description: "auto=有 key 用 AI, 无 key 用谷歌", options: ["auto", "google", "ai"], default_value: "auto"}
+  provider: {name: "AI 提供商", options: ["自定义端点", "openai", "openrouter"], default_value: "自定义端点"}
+  api_key: {name: "AI API Key", description: "手动填, 留空用谷歌"}
+  model: {name: "AI 模型", description: "留空自动探测/默认"}
+  custom_base_url: {name: "自定义端点", description: "provider 选自定义端点时生效, 填到端口根"}
+  cache_on: {name: "翻译缓存", options: ["true", "false"], default_value: "true"}
+  bilingual: {name: "双语模式", options: ["true", "false"], default_value: "false"}
+  custom_prompt: {name: "自定义翻译提示词", description: "留空用默认"}
+  maxmsgs: {name: "单次最大翻译条数", default_value: "30"}
+  maxcalls: {name: "每响应调用上限", default_value: "30"}
+  first_batch: {name: "同步翻译条数", default_value: "30"}
+  concurrency: {name: "并发数", description: "留空自动 (AI 4 / 谷歌 8)"}
+scriptings:
+  - http_response:
+      name: "Translate 响应"
+      match: "^https?://discord(app)?\\.com/api/v\\d+/channels/\\d+/messages"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/discord-translate.js"
+      body_required: true
+      timeout: 30
+  - http_response:
+      name: "Translate 论坛搜索"
+      match: "^https?://discord(app)?\\.com/api/v\\d+/channels/\\d+/threads/search"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/discord-translate.js"
+      body_required: true
+      timeout: 30
+  - http_response:
+      name: "Translate 论坛首楼"
+      match: "^https?://discord(app)?\\.com/api/v\\d+/channels/\\d+/post-data"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/discord-translate.js"
+      body_required: true
+      timeout: 30
+mitm:
+  hostnames:
+    - "discord.com"
+    - "*.discord.com"

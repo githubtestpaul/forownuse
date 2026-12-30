@@ -1,0 +1,21 @@
+# Egern 模块: 芒果tv解锁会员 (移植自 ZenmoFeiShi/Qx 的 mgtv_vip.snippet)
+# 原 snippet: https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/mgtv_vip.snippet
+# 注意: 原脚本内含作者共享 ticket 凭据, 未抄入; 请在 env 手动填 TICKET 后才生效。导入时 script_url 改为实际 URL/本地路径
+name: "芒果tv解锁会员"
+description: "替换 mobile-stream 请求 ticket 参数 (TICKET 需手动填)"
+author: "怎么肥事 (ZenmoFeiShi)"
+homepage: "https://github.com/ZenmoFeiShi/Qx"
+env_schema:
+  TICKET:
+    name: "ticket"
+    description: "手动填: 原 mgtv_vip.js 中的共享 ticket 值, 留空不生效"
+scriptings:
+  - http_request:
+      name: "mgtv vip"
+      match: "^https?://mobile-stream\\.api\\.mgtv\\.com/v1/video/source"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/mgtv-vip.js"
+      env:
+        TICKET: ""
+mitm:
+  hostnames:
+    - "mobile-stream.api.mgtv.com"

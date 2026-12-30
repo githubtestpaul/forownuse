@@ -1,0 +1,33 @@
+# Egern 模块(部分移植): YouTube 去广告 (原作者 devchristian1337)
+# 原插件: https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Plugins/YouTube.lpx
+# 已移植: googlevideo 响应 Alt-Svc 清除、initplayback POST 拦截(原版空白视频改为 200 空 body, 待实测)。
+# 未移植(无法): feed/search/Shorts/player 的 protobuf 二进制改写、后台播放、字幕翻译、频道黑名单、日志工具
+#   —— 原脚本 request.min.js/response.min.js 为 terser 压缩 + binary-body-mode, Egern ctx 无二进制 body 通道。
+# QUIC/UDP REJECT 规则无对应 Egern 规则类型, 未移植; 无 QUIC 回退时 MITM 可能看不到 API 流量。
+# 导入时 script_url 改为实际 URL/本地路径
+name: "YouTube (部分移植)"
+description: "Removes ads from the YouTube app (partial: initplayback + Alt-Svc only)"
+author: "devchristian1337"
+homepage: "https://github.com/devchristian1337/loon-plugins/blob/main/README.md"
+icon: "https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/App-Icons/youtube.png"
+header_rewrites:
+  - replace:
+      match: "^https://(?:[\\w-]+\\.)*googlevideo\\.com(?::443)?/"
+      name: "Alt-Svc"
+      value: "clear"
+      type: response
+scriptings:
+  - http_request:
+      name: "YouTube initplayback"
+      match: "^https://[a-z0-9-]+\\.googlevideo\\.com/initplayback(?:\\?[^#]*)?$"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/youtube-partial.js"
+      timeout: 10
+mitm:
+  hostnames:
+    - "youtubei.googleapis.com"
+    - "youtubei-att.googleapis.com"
+    - "youtube.com"
+    - "www.youtube.com"
+    - "m.youtube.com"
+    - "music.youtube.com"
+    - "*.googlevideo.com"

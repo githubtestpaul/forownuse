@@ -1,0 +1,29 @@
+# Egern 模块: PingMe 签到+视频奖励 (移植自 ZenmoFeiShi/Qx 的 pingme.snippet + pingme.js v1.0.1)
+# 原 snippet: https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/docs/qx/pingme.snippet
+# 注意: 签名密钥 PM_SECRET 抓取时被脱敏未能取得, 需手动填; 定时为原版 08:25。导入时 script_url 改为实际 URL/本地路径
+name: "PingMe 签到+视频奖励"
+description: "每日签到与 5 次视频奖励, 多账号 (PM_SECRET 需手动填)"
+author: "TG@ZenMoFiShi"
+homepage: "https://github.com/ZenmoFeiShi/Qx"
+env_schema:
+  PM_SECRET:
+    name: "PM_SECRET"
+    description: "手动填: 原 pingme.js 中的签名密钥, 留空任务不运行"
+scriptings:
+  - http_request:
+      name: "PingMe 抓 CK"
+      match: "^https://api\\.pingmeapp\\.net/app/(queryBalanceAndBonus|getProfile|getInviteCode|queryInviteInfo)"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/zenmo-pingme.js"
+  - http_response:
+      name: "PingMe 抓邀请码"
+      match: "^https://api\\.pingmeapp\\.net/app/getInviteCode"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/zenmo-pingme.js"
+      body_required: true
+  - schedule:
+      name: "PingMe签到与5次视频"
+      cron: "25 8 * * *"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/zenmo-pingme.js"
+      timeout: 600
+mitm:
+  hostnames:
+    - "api.pingmeapp.net"

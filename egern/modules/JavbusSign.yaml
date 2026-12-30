@@ -1,0 +1,53 @@
+# 巴士论坛签到（Egern 模块，移植自 Loon 插件 JavbusSign.lpx + javbus-sign-v2.js）
+# 导入说明：本文件与同目录 javbus-sign.js 一起使用。把两个文件放进 Egern 的
+# 本地模块/脚本目录后按本地文件添加模块；若改用远程托管，把下面 script_url
+# 换成脚本的 https 直链即可。
+# 运行时间：Egern 定时脚本的 cron 写死在下方 schedule 里（每天 06:00），
+# 不像 Loon 能在设置里改 CRONEXP；要改时间直接改 cron 那一行（分 时 日 月 周）。
+# Cookie/账号/密码：默认全部留空，需在模块设置里手动填（COOKIE 优先，
+# 失效自动账号密码登录并保存新 Cookie）。明文保存在配置中，勿分享配置文件。
+# Loon 里保存的旧 Cookie 不会自动迁移。
+
+name: 巴士论坛签到
+description: 优先用Cookie签到，失效自动账号密码登录并保存新Cookie。Cookie、账号、密码在模块设置中填写（明文保存在配置中，勿分享配置文件）。每天06:00运行，改时间需改本文件 cron。
+author: Muse
+icon: https://raw.githubusercontent.com/Yuheng0101/X/main/Assets/bus.png
+
+env_schema:
+  COOKIE:
+    name: Cookie
+    description: 手动填巴士论坛登录 Cookie（含 auth/saltkey），优先于账号密码；留空则用上次密码登录保存的 Cookie，再没有就账号密码登录
+    default_value: ""
+  USERNAME:
+    name: 账号
+    description: 巴士论坛用户名（Cookie 失效时兜底登录用）
+    default_value: ""
+  PASSWORD:
+    name: 密码
+    description: 巴士论坛密码（明文保存在配置中，勿分享配置文件）
+    default_value: ""
+  ANSWER:
+    name: 安全提问答案
+    description: 设置了安全提问才需要填，没有留空
+    default_value: ""
+  IMAGE:
+    name: 图片通知
+    description: 签到成功通知附带一张 TwiXive 排行榜随机封面图（原脚本同款）
+    default_value: "true"
+    options:
+      - "true"
+      - "false"
+
+scriptings:
+  - schedule:
+      name: 巴士论坛签到
+      # 每天 06:00；改运行时间改这一行（5 段：分 时 日 月 周）
+      cron: "0 6 * * *"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/javbus-sign.js"
+      timeout: 180
+      env:
+        COOKIE: ""
+        USERNAME: ""
+        PASSWORD: ""
+        ANSWER: ""
+        IMAGE: "true"

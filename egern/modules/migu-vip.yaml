@@ -1,0 +1,37 @@
+# Egern 模块: 咪咕视频解锁会员 (移植自 ZenmoFeiShi/Qx 的 migu_vip_share.snippet)
+# 原 snippet: https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/migu_vip_share.snippet
+# 注意: 原脚本内含作者共享账号凭据, 未抄入; 请在 env 手动填各字段后才生效。导入时 script_url 改为实际 URL/本地路径
+name: "咪咕视频解锁会员"
+description: "替换请求头为共享账号并强制高码率 (凭据字段需手动填)"
+author: "怎么肥事 (ZenmoFeiShi)"
+homepage: "https://github.com/ZenmoFeiShi/Qx"
+env_schema:
+  userToken: {name: "userToken", description: "手动填, 留空不生效"}
+  userId: {name: "userId", description: "手动填"}
+  passId: {name: "passId", description: "手动填"}
+  userNum: {name: "userNum", description: "手动填"}
+  encrypted: {name: "encrypted", description: "手动填"}
+  carrierCode: {name: "carrierCode", description: "手动填"}
+  areaId: {name: "areaId", description: "手动填"}
+  cityId: {name: "cityId", description: "手动填"}
+  expiredOn: {name: "expiredOn", description: "手动填"}
+  sign: {name: "sign", description: "手动填"}
+  clientId: {name: "clientId", description: "手动填"}
+  l_s: {name: "l_s", description: "手动填"}
+  l_t: {name: "l_t", description: "手动填"}
+  csid_suffix: {name: "csid_suffix", description: "手动填"}
+  MIGU_UID: {name: "MIGU_UID", description: "手动填"}
+  LOGIN_DEVICE_ID: {name: "LOGIN_DEVICE_ID", description: "手动填"}
+scriptings:
+  - http_request:
+      name: "migu vip miguvideo"
+      match: "^https?://(play|play-pre|v|v[0-9]?-sc|vmesh|app-sc|vms-sc|display(-sc)?|common-sc|program-sc|d[0-9]-sc|fs-sc|fsdv-sc|mp-user|recommend-dy|chat|chat-wx|public-deliver[0-9]?|public-operbiz[0-9]?|public-img)\\.miguvideo\\.com/.+"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/migu-vip.js"
+  - http_request:
+      name: "migu vip migu.cn"
+      match: "^https?://(passport|uem|push|jadeite|jadeiteapp|hound|feedback|rcsdk)\\.migu\\.cn/.+"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/migu-vip.js"
+mitm:
+  hostnames:
+    - "*.miguvideo.com"
+    - "*.migu.cn"

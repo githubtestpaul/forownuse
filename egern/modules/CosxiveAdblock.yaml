@@ -1,0 +1,36 @@
+# Egern 模块：由 Loon 插件「cosxive去广告」转换（规则/MITM/脚本逐项对应原 .lpx）
+# 原插件无 [Argument]，故无 compat_arguments/env_schema。max_size 4MB 容纳 JS chunk。
+# 导入方式：本 YAML 与同目录脚本文件放在同一目录，script_url 用相对文件名引用；
+# 若改为远程导入，把 script_url 换成脚本的 https 直链即可。需开启 MITM 并信任证书。
+name: "cosxive去广告"
+description: "拦截 cosxive 页面透明层弹窗和横幅广告。需要开启 MITM 并信任证书。"
+author: "Muse"
+icon: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f41d.png"
+
+# 原 [Rule] DOMAIN-SUFFIX,...,REJECT 共 4 条
+rules:
+  - domain_suffix: {match: "bance.jp", policy: REJECT}
+  - domain_suffix: {match: "ad-stir.com", policy: REJECT}
+  - domain_suffix: {match: "shinobi.jp", policy: REJECT}
+  - domain_suffix: {match: "jp1media.com", policy: REJECT}
+
+# 请求头加 bnPopAdSt=stop cookie（原脚本靠 document.cookie 注入；此处提前到请求层，
+# 页面注入仍保留作兜底。注意：若请求已有 Cookie 头，add 可能产生第二个 Cookie 头）
+header_rewrites:
+  - add: {match: "^https?://cosxive\\.net/", name: "Cookie", value: "bnPopAdSt=stop", type: request}
+
+# 原 [Script] http-response（requires-body=true）
+scriptings:
+  http_response:
+    - name: "cosxive去广告"
+      match: "^https?://cosxive\\.net/"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/cosxive-adblock.js"
+      timeout: 10
+      body_required: true
+      max_size: 4194304
+      disabled: false
+
+# 原 [MitM] hostname 共 1 个
+mitm:
+  hostnames:
+    - "cosxive.net"

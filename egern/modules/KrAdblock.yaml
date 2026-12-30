@@ -1,0 +1,358 @@
+# Egern 模块：由 Loon 插件「韩国站去广告」转换（规则/MITM/脚本逐项对应原 .lpx）
+# 原插件无 [Argument]，故无 compat_arguments/env_schema。max_size 8MB 容纳大页面。
+# 导入方式：本 YAML 与同目录脚本文件放在同一目录，script_url 用相对文件名引用；
+# 若改为远程导入，把 script_url 换成脚本的 https 直链即可。需开启 MITM 并信任证书。
+name: "韩国站去广告"
+description: "韩国福利合集 88 个站通用去广告：禁弹窗、隐藏自托管横幅/弹窗层、站外图链横幅、拦截广告/赌场推广域名(244条)。需要开启 MITM 并信任证书。"
+author: "Muse"
+icon: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f41d.png"
+
+# 原 [Rule] DOMAIN-SUFFIX,...,REJECT 共 244 条
+rules:
+  - domain_suffix: {match: "10oneb.com", policy: REJECT}
+  - domain_suffix: {match: "18moa023.net", policy: REJECT}
+  - domain_suffix: {match: "19damoa1.org", policy: REJECT}
+  - domain_suffix: {match: "80betdr.com", policy: REJECT}
+  - domain_suffix: {match: "84clf.com", policy: REJECT}
+  - domain_suffix: {match: "888-banner.com", policy: REJECT}
+  - domain_suffix: {match: "9-win1.casino", policy: REJECT}
+  - domain_suffix: {match: "aa-b5.com", policy: REJECT}
+  - domain_suffix: {match: "aallzz.com", policy: REJECT}
+  - domain_suffix: {match: "abs1.vip", policy: REJECT}
+  - domain_suffix: {match: "ad-stir.com", policy: REJECT}
+  - domain_suffix: {match: "adcash.com", policy: REJECT}
+  - domain_suffix: {match: "adnium.com", policy: REJECT}
+  - domain_suffix: {match: "adsco.re", policy: REJECT}
+  - domain_suffix: {match: "adsterra.com", policy: REJECT}
+  - domain_suffix: {match: "angelbet.vip", policy: REJECT}
+  - domain_suffix: {match: "angvksnwg17bagsxs.com", policy: REJECT}
+  - domain_suffix: {match: "app.onanibang.com", policy: REJECT}
+  - domain_suffix: {match: "avhot4.com", policy: REJECT}
+  - domain_suffix: {match: "avjoa78.com", policy: REJECT}
+  - domain_suffix: {match: "avkorea3.com", policy: REJECT}
+  - domain_suffix: {match: "avkorea5.com", policy: REJECT}
+  - domain_suffix: {match: "avlove32.com", policy: REJECT}
+  - domain_suffix: {match: "b-wiz.com", policy: REJECT}
+  - domain_suffix: {match: "bance.jp", policy: REJECT}
+  - domain_suffix: {match: "bbtv95.com", policy: REJECT}
+  - domain_suffix: {match: "bet0zp0vsrwtly57fyhk.com", policy: REJECT}
+  - domain_suffix: {match: "bet16.site", policy: REJECT}
+  - domain_suffix: {match: "bet16dr.com", policy: REJECT}
+  - domain_suffix: {match: "bet365-korea.net", policy: REJECT}
+  - domain_suffix: {match: "bitkorea.io", policy: REJECT}
+  - domain_suffix: {match: "bk4011.com", policy: REJECT}
+  - domain_suffix: {match: "bk8028.com", policy: REJECT}
+  - domain_suffix: {match: "bmlink34.com", policy: REJECT}
+  - domain_suffix: {match: "bmt-0581.com", policy: REJECT}
+  - domain_suffix: {match: "brth10ca.com", policy: REJECT}
+  - domain_suffix: {match: "bu1212bb.com", policy: REJECT}
+  - domain_suffix: {match: "cba-111.com", policy: REJECT}
+  - domain_suffix: {match: "cc2526ic.com", policy: REJECT}
+  - domain_suffix: {match: "cd-a913.com", policy: REJECT}
+  - domain_suffix: {match: "cha-714.com", policy: REJECT}
+  - domain_suffix: {match: "chb-111.com", policy: REJECT}
+  - domain_suffix: {match: "clickadu.com", policy: REJECT}
+  - domain_suffix: {match: "co-393.com", policy: REJECT}
+  - domain_suffix: {match: "danf-0010.com", policy: REJECT}
+  - domain_suffix: {match: "dfkr77.com", policy: REJECT}
+  - domain_suffix: {match: "dgg-0093.com", policy: REJECT}
+  - domain_suffix: {match: "dppdpp-9001.com", policy: REJECT}
+  - domain_suffix: {match: "dvcsno.bet", policy: REJECT}
+  - domain_suffix: {match: "egg-2949.com", policy: REJECT}
+  - domain_suffix: {match: "eh7931m.com", policy: REJECT}
+  - domain_suffix: {match: "ero-advertising.com", policy: REJECT}
+  - domain_suffix: {match: "ess-1313.com", policy: REJECT}
+  - domain_suffix: {match: "euro88.site", policy: REJECT}
+  - domain_suffix: {match: "euro88dr.com", policy: REJECT}
+  - domain_suffix: {match: "exoclick.com", policy: REJECT}
+  - domain_suffix: {match: "ez10x.com", policy: REJECT}
+  - domain_suffix: {match: "ezez10.com", policy: REJECT}
+  - domain_suffix: {match: "gd33421.com", policy: REJECT}
+  - domain_suffix: {match: "gd6s718.com", policy: REJECT}
+  - domain_suffix: {match: "ggonggane02.com", policy: REJECT}
+  - domain_suffix: {match: "ggr-7384.com", policy: REJECT}
+  - domain_suffix: {match: "gmbb-1717.com", policy: REJECT}
+  - domain_suffix: {match: "goldwolf2.casino", policy: REJECT}
+  - domain_suffix: {match: "golfzone.bet", policy: REJECT}
+  - domain_suffix: {match: "gonglove9.com", policy: REJECT}
+  - domain_suffix: {match: "hearheart.org", policy: REJECT}
+  - domain_suffix: {match: "herb-mings.com", policy: REJECT}
+  - domain_suffix: {match: "hihit0995.com", policy: REJECT}
+  - domain_suffix: {match: "hilltopads.com", policy: REJECT}
+  - domain_suffix: {match: "hlbam36.com", policy: REJECT}
+  - domain_suffix: {match: "hllit08771.com", policy: REJECT}
+  - domain_suffix: {match: "ho9215k.com", policy: REJECT}
+  - domain_suffix: {match: "jk-kr.com", policy: REJECT}
+  - domain_suffix: {match: "jogaeparty192.com", policy: REJECT}
+  - domain_suffix: {match: "jogaeparty221.com", policy: REJECT}
+  - domain_suffix: {match: "jooso9.com", policy: REJECT}
+  - domain_suffix: {match: "jp1media.com", policy: REJECT}
+  - domain_suffix: {match: "juchin01.com", policy: REJECT}
+  - domain_suffix: {match: "juchin06.com", policy: REJECT}
+  - domain_suffix: {match: "juicyads.com", policy: REJECT}
+  - domain_suffix: {match: "jusobox48.com", policy: REJECT}
+  - domain_suffix: {match: "jusokorea12.com", policy: REJECT}
+  - domain_suffix: {match: "jusopang38.com", policy: REJECT}
+  - domain_suffix: {match: "jusoya.com", policy: REJECT}
+  - domain_suffix: {match: "kavi357.com", policy: REJECT}
+  - domain_suffix: {match: "kplay3.casino", policy: REJECT}
+  - domain_suffix: {match: "krshow.com", policy: REJECT}
+  - domain_suffix: {match: "las403.com", policy: REJECT}
+  - domain_suffix: {match: "laxinctthilnjs9od7h.com", policy: REJECT}
+  - domain_suffix: {match: "le7812.com", policy: REJECT}
+  - domain_suffix: {match: "link-mj.com", policy: REJECT}
+  - domain_suffix: {match: "linklove20.com", policy: REJECT}
+  - domain_suffix: {match: "linkpower31.com", policy: REJECT}
+  - domain_suffix: {match: "lnbsyd-01.com", policy: REJECT}
+  - domain_suffix: {match: "lucifer.bet", policy: REJECT}
+  - domain_suffix: {match: "lv-cc.com", policy: REJECT}
+  - domain_suffix: {match: "lybam12.com", policy: REJECT}
+  - domain_suffix: {match: "m129.b-cdn.net", policy: REJECT}
+  - domain_suffix: {match: "magsrv.com", policy: REJECT}
+  - domain_suffix: {match: "mca6767.com", policy: REJECT}
+  - domain_suffix: {match: "md32677.com", policy: REJECT}
+  - domain_suffix: {match: "mds-3001.com", policy: REJECT}
+  - domain_suffix: {match: "mf3004.com", policy: REJECT}
+  - domain_suffix: {match: "mf3005.com", policy: REJECT}
+  - domain_suffix: {match: "mt-gms12.com", policy: REJECT}
+  - domain_suffix: {match: "mz311.com", policy: REJECT}
+  - domain_suffix: {match: "newsoul33.uk", policy: REJECT}
+  - domain_suffix: {match: "nrt-11.org", policy: REJECT}
+  - domain_suffix: {match: "odds88dr.com", policy: REJECT}
+  - domain_suffix: {match: "ok-2580.com", policy: REJECT}
+  - domain_suffix: {match: "ootv47.com", policy: REJECT}
+  - domain_suffix: {match: "opga045.com", policy: REJECT}
+  - domain_suffix: {match: "opgo37.com", policy: REJECT}
+  - domain_suffix: {match: "oplove38.com", policy: REJECT}
+  - domain_suffix: {match: "opmart27.com", policy: REJECT}
+  - domain_suffix: {match: "opmm10.com", policy: REJECT}
+  - domain_suffix: {match: "oprun04.com", policy: REJECT}
+  - domain_suffix: {match: "optour8.com", policy: REJECT}
+  - domain_suffix: {match: "opview65.com", policy: REJECT}
+  - domain_suffix: {match: "pa-nn.com", policy: REJECT}
+  - domain_suffix: {match: "parazone2024.com", policy: REJECT}
+  - domain_suffix: {match: "pineapplesupport.org", policy: REJECT}
+  - domain_suffix: {match: "pinkbo50.com", policy: REJECT}
+  - domain_suffix: {match: "plugrush.com", policy: REJECT}
+  - domain_suffix: {match: "popads.net", policy: REJECT}
+  - domain_suffix: {match: "propellerads.com", policy: REJECT}
+  - domain_suffix: {match: "ptt-111.com", policy: REJECT}
+  - domain_suffix: {match: "qr-001.com", policy: REJECT}
+  - domain_suffix: {match: "quickjuso.org", policy: REJECT}
+  - domain_suffix: {match: "raretem.site", policy: REJECT}
+  - domain_suffix: {match: "realsrv.com", policy: REJECT}
+  - domain_suffix: {match: "res.mingky17.com", policy: REJECT}
+  - domain_suffix: {match: "rio11.casino", policy: REJECT}
+  - domain_suffix: {match: "rio5.casino", policy: REJECT}
+  - domain_suffix: {match: "safeball24.com", policy: REJECT}
+  - domain_suffix: {match: "sbb-002.com", policy: REJECT}
+  - domain_suffix: {match: "sena1.casino", policy: REJECT}
+  - domain_suffix: {match: "seven-thai.com", policy: REJECT}
+  - domain_suffix: {match: "seventhai2.com", policy: REJECT}
+  - domain_suffix: {match: "sexygirl107.com", policy: REJECT}
+  - domain_suffix: {match: "shinobi.jp", policy: REJECT}
+  - domain_suffix: {match: "shobu.casino", policy: REJECT}
+  - domain_suffix: {match: "skyinbar.vip", policy: REJECT}
+  - domain_suffix: {match: "smtb-0045.com", policy: REJECT}
+  - domain_suffix: {match: "snbyd-1801.com", policy: REJECT}
+  - domain_suffix: {match: "sonagi.one", policy: REJECT}
+  - domain_suffix: {match: "spd-2580.com", policy: REJECT}
+  - domain_suffix: {match: "stcp1.com", policy: REJECT}
+  - domain_suffix: {match: "syb01.bet", policy: REJECT}
+  - domain_suffix: {match: "syb02.bet", policy: REJECT}
+  - domain_suffix: {match: "telegram.me", policy: REJECT}
+  - domain_suffix: {match: "theporndude.com", policy: REJECT}
+  - domain_suffix: {match: "toisa01.net", policy: REJECT}
+  - domain_suffix: {match: "tokki.casino", policy: REJECT}
+  - domain_suffix: {match: "totolv.com", policy: REJECT}
+  - domain_suffix: {match: "totolv1.com", policy: REJECT}
+  - domain_suffix: {match: "totosun.net", policy: REJECT}
+  - domain_suffix: {match: "trafficfactory.biz", policy: REJECT}
+  - domain_suffix: {match: "trafficjunky.net", policy: REJECT}
+  - domain_suffix: {match: "tsyndicate.com", policy: REJECT}
+  - domain_suffix: {match: "tz-101.com", policy: REJECT}
+  - domain_suffix: {match: "tzydb-701.com", policy: REJECT}
+  - domain_suffix: {match: "ufo1004.com", policy: REJECT}
+  - domain_suffix: {match: "upup-444.com", policy: REJECT}
+  - domain_suffix: {match: "upydbet-031.com", policy: REJECT}
+  - domain_suffix: {match: "url.asdfaff.com", policy: REJECT}
+  - domain_suffix: {match: "work33882.com", policy: REJECT}
+  - domain_suffix: {match: "www.3bo4r.com", policy: REJECT}
+  - domain_suffix: {match: "www.alphex888.com", policy: REJECT}
+  - domain_suffix: {match: "www.asacp.org", policy: REJECT}
+  - domain_suffix: {match: "www.big369b.com", policy: REJECT}
+  - domain_suffix: {match: "www.d1443.com", policy: REJECT}
+  - domain_suffix: {match: "www.gbcy123.com", policy: REJECT}
+  - domain_suffix: {match: "www.ggongday.com", policy: REJECT}
+  - domain_suffix: {match: "www.hotword.site", policy: REJECT}
+  - domain_suffix: {match: "www.lg1112.net", policy: REJECT}
+  - domain_suffix: {match: "www.me-99.com", policy: REJECT}
+  - domain_suffix: {match: "www.megaskorea.com", policy: REJECT}
+  - domain_suffix: {match: "www.moa168.shop", policy: REJECT}
+  - domain_suffix: {match: "www.nh1640.com", policy: REJECT}
+  - domain_suffix: {match: "www.nh8163.com", policy: REJECT}
+  - domain_suffix: {match: "www.para-z.com", policy: REJECT}
+  - domain_suffix: {match: "www.phalex77.com", policy: REJECT}
+  - domain_suffix: {match: "www.rtalabel.org", policy: REJECT}
+  - domain_suffix: {match: "www.sca83.com", policy: REJECT}
+  - domain_suffix: {match: "www.solcso119.com", policy: REJECT}
+  - domain_suffix: {match: "www.um22y.com", policy: REJECT}
+  - domain_suffix: {match: "www.yugiyu.com", policy: REJECT}
+  - domain_suffix: {match: "xn---1-vy8ij74a8kj.com", policy: REJECT}
+  - domain_suffix: {match: "xn--1-4v1fp53d.net", policy: REJECT}
+  - domain_suffix: {match: "xn--1-9r0f39co0l89u.com", policy: REJECT}
+  - domain_suffix: {match: "xn--1-bz0fs1xt5e6mpbsb.net", policy: REJECT}
+  - domain_suffix: {match: "xn--1-v78e35mk4n7pc.net", policy: REJECT}
+  - domain_suffix: {match: "xn--1-v78eo35a9he8c.com", policy: REJECT}
+  - domain_suffix: {match: "xn--1-v78eo7ufzidrc.com", policy: REJECT}
+  - domain_suffix: {match: "xn--1-x45e323d.shop", policy: REJECT}
+  - domain_suffix: {match: "xn--11-9t1it56b78wq9d.com", policy: REJECT}
+  - domain_suffix: {match: "xn--2e0bl66bgoa00e.com", policy: REJECT}
+  - domain_suffix: {match: "xn--2f5bonp4a.com", policy: REJECT}
+  - domain_suffix: {match: "xn--2i0ba424pba.com", policy: REJECT}
+  - domain_suffix: {match: "xn--2q1bu8vtjaj8ns2b.com", policy: REJECT}
+  - domain_suffix: {match: "xn--369au5jz0mnkp7la.com", policy: REJECT}
+  - domain_suffix: {match: "xn--3v0bn15agnf.com", policy: REJECT}
+  - domain_suffix: {match: "xn--6i0bp8g6zovkg.com", policy: REJECT}
+  - domain_suffix: {match: "xn--989av82b9qe8wf8li.me", policy: REJECT}
+  - domain_suffix: {match: "xn--9i1b01onwq8rca33r.net", policy: REJECT}
+  - domain_suffix: {match: "xn--9i1bo7bw8qtvib1m.com", policy: REJECT}
+  - domain_suffix: {match: "xn--9r2b17bk8qejl.net", policy: REJECT}
+  - domain_suffix: {match: "xn--9y2b19k0rf8lk.net", policy: REJECT}
+  - domain_suffix: {match: "xn--9y2bo6lgtgu9h.net", policy: REJECT}
+  - domain_suffix: {match: "xn--9y2boqm71a68i.me", policy: REJECT}
+  - domain_suffix: {match: "xn--av1-j50nl30bw7a.com", policy: REJECT}
+  - domain_suffix: {match: "xn--av1-j63mp1vp1smnd.com", policy: REJECT}
+  - domain_suffix: {match: "xn--av1-x61mq18a.com", policy: REJECT}
+  - domain_suffix: {match: "xn--bm3bm1ggxh.com", policy: REJECT}
+  - domain_suffix: {match: "xn--c79a63x03l7ti.me", policy: REJECT}
+  - domain_suffix: {match: "xn--e02bt1nvtc.me", policy: REJECT}
+  - domain_suffix: {match: "xn--fc21-do1qr06f.com", policy: REJECT}
+  - domain_suffix: {match: "xn--hs0by0egti.me", policy: REJECT}
+  - domain_suffix: {match: "xn--hy1b45cgxnvwg.com", policy: REJECT}
+  - domain_suffix: {match: "xn--hz2b29k79dink.net", policy: REJECT}
+  - domain_suffix: {match: "xn--m01bq5ku5av7hj5j.com", policy: REJECT}
+  - domain_suffix: {match: "xn--o39aj82chgk.com", policy: REJECT}
+  - domain_suffix: {match: "xn--ob0br4kwymezdc7c2uc.com", policy: REJECT}
+  - domain_suffix: {match: "xn--ok0b52g2uk16f.me", policy: REJECT}
+  - domain_suffix: {match: "xn--v52b19jh8ekzb.me", policy: REJECT}
+  - domain_suffix: {match: "xn--vl2b35b04l75qf5c.net", policy: REJECT}
+  - domain_suffix: {match: "xn--vy7ba.shop", policy: REJECT}
+  - domain_suffix: {match: "ya-4461.com", policy: REJECT}
+  - domain_suffix: {match: "yadongcitylink.com", policy: REJECT}
+  - domain_suffix: {match: "yako14.site", policy: REJECT}
+  - domain_suffix: {match: "yako2424.com", policy: REJECT}
+  - domain_suffix: {match: "ydhub17.net", policy: REJECT}
+  - domain_suffix: {match: "yes3.bet", policy: REJECT}
+  - domain_suffix: {match: "yesbet7.site", policy: REJECT}
+  - domain_suffix: {match: "ygsqnqotwmudafbdgdoggp15wje.com", policy: REJECT}
+  - domain_suffix: {match: "yugiyu3.com", policy: REJECT}
+  - domain_suffix: {match: "zr20102.com", policy: REJECT}
+  - domain_suffix: {match: "zr38459.com", policy: REJECT}
+  - domain_suffix: {match: "zrb209.com", policy: REJECT}
+  - domain_suffix: {match: "zre91587.com", policy: REJECT}
+  - domain_suffix: {match: "zxc.bet", policy: REJECT}
+  - domain_suffix: {match: "zxcworld.com", policy: REJECT}
+
+# 原 [Script] http-response（requires-body=true）
+scriptings:
+  http_response:
+    - name: "韩国站去广告"
+      match: "^https?://(mingky41\\.com|avsogirl2\\.com|yadongparty24\\.com|yako13\\.site|av19c\\.com|wang025\\.com|19wiki5\\.org|yadongtv120\\.com|kr49\\.topgirl\\.co|darkgg12\\.com|yesgirl\\.net|redvi89\\.com|yagong101\\.com|jbgirl\\.cc|avmoa12\\.com|ddal15\\.com|ydmon32\\.com|yasyadong05\\.tv|yamoa62\\.top|ddaltime191\\.com|ddalpt\\.top|kr36\\.javgirl\\.co|jogemoa45\\.com|avpingyou25\\.com|xxgirl70\\.top|jogaeparty220\\.com|sanai33\\.com|ggbam32\\.com|dodogirl21\\.com|yabam-100\\.com|kyadong\\.xyz|www\\.hitomi\\.la|redko10\\.com|kissjav\\.li|www\\.missvod11\\.com|aa\\.ydmoa\\.me|yaburi72\\.com|aa\\.ydnet\\.me|xvideos-k10\\.com|avfanta\\.com|yasome\\.net|avkorea11\\.com|yadong12\\.com|jotker\\.top|ydking18\\.com|k1\\.sexwal\\.xyz|xn--hq1bobz18ezqc\\.io|ggonghub34\\.com|dogjoa100\\.net|ym-10\\.com|xxdong46\\.top|xn--vk1bx9yn2cose87j0yh\\.com|www\\.go3\\.kogirl\\.co|bgu22\\.com|kr7\\.avflix\\.co|yadong25\\.com|avjoa81\\.com|koreanpornmovie\\.com|povkorea\\.com|www\\.45\\.xbbg\\.tv|redbogo30\\.com|avkorea6\\.com|www\\.kgirls\\.net|missvod10\\.com|xxjoa54\\.com|01\\.xn--2q1bl84a\\.live|xrabbits\\.net|s38\\.onanibang\\.com|ydtour103\\.sbs|ww17\\.avlove31\\.com|vmall\\.poomboom999\\.co|pigav\\.ws|avcrack\\.com|www\\.1004wk\\.com|cityofbaytown\\.org|www\\.kr20\\.ddal\\.xyz|yadongtv91\\.com|modooav16\\.com|buska23\\.com|ydhub15\\.net|comein23\\.com|12\\.yatong\\.co|avyadong15\\.xyz|www\\.on9\\.onlysex\\.co|www\\.kr8\\.redgirls\\.co|www\\.kr10\\.yadong3\\.com|kingbaro\\.com|hotjuso\\.com)/"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/kr-adblock.js"
+      timeout: 10
+      body_required: true
+      max_size: 8388608
+      disabled: false
+
+# 原 [MitM] hostname 共 88 个
+mitm:
+  hostnames:
+    - "mingky41.com"
+    - "avsogirl2.com"
+    - "yadongparty24.com"
+    - "yako13.site"
+    - "av19c.com"
+    - "wang025.com"
+    - "19wiki5.org"
+    - "yadongtv120.com"
+    - "kr49.topgirl.co"
+    - "darkgg12.com"
+    - "yesgirl.net"
+    - "redvi89.com"
+    - "yagong101.com"
+    - "jbgirl.cc"
+    - "avmoa12.com"
+    - "ddal15.com"
+    - "ydmon32.com"
+    - "yasyadong05.tv"
+    - "yamoa62.top"
+    - "ddaltime191.com"
+    - "ddalpt.top"
+    - "kr36.javgirl.co"
+    - "jogemoa45.com"
+    - "avpingyou25.com"
+    - "xxgirl70.top"
+    - "jogaeparty220.com"
+    - "sanai33.com"
+    - "ggbam32.com"
+    - "dodogirl21.com"
+    - "yabam-100.com"
+    - "kyadong.xyz"
+    - "www.hitomi.la"
+    - "redko10.com"
+    - "kissjav.li"
+    - "www.missvod11.com"
+    - "aa.ydmoa.me"
+    - "yaburi72.com"
+    - "aa.ydnet.me"
+    - "xvideos-k10.com"
+    - "avfanta.com"
+    - "yasome.net"
+    - "avkorea11.com"
+    - "yadong12.com"
+    - "jotker.top"
+    - "ydking18.com"
+    - "k1.sexwal.xyz"
+    - "xn--hq1bobz18ezqc.io"
+    - "ggonghub34.com"
+    - "dogjoa100.net"
+    - "ym-10.com"
+    - "xxdong46.top"
+    - "xn--vk1bx9yn2cose87j0yh.com"
+    - "www.go3.kogirl.co"
+    - "bgu22.com"
+    - "kr7.avflix.co"
+    - "yadong25.com"
+    - "avjoa81.com"
+    - "koreanpornmovie.com"
+    - "povkorea.com"
+    - "www.45.xbbg.tv"
+    - "redbogo30.com"
+    - "avkorea6.com"
+    - "www.kgirls.net"
+    - "missvod10.com"
+    - "xxjoa54.com"
+    - "01.xn--2q1bl84a.live"
+    - "xrabbits.net"
+    - "s38.onanibang.com"
+    - "ydtour103.sbs"
+    - "ww17.avlove31.com"
+    - "vmall.poomboom999.co"
+    - "pigav.ws"
+    - "avcrack.com"
+    - "www.1004wk.com"
+    - "cityofbaytown.org"
+    - "www.kr20.ddal.xyz"
+    - "yadongtv91.com"
+    - "modooav16.com"
+    - "buska23.com"
+    - "ydhub15.net"
+    - "comein23.com"
+    - "12.yatong.co"
+    - "avyadong15.xyz"
+    - "www.on9.onlysex.co"
+    - "www.kr8.redgirls.co"
+    - "www.kr10.yadong3.com"
+    - "kingbaro.com"
+    - "hotjuso.com"

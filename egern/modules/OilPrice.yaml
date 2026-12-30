@@ -1,0 +1,120 @@
+# 今日油价（Egern 模块，移植自 Loon 插件 OilPrice.lpx + oil-price.js）
+# 导入说明：本文件与同目录 oil-price.js 一起使用。把两个文件放进 Egern 的
+# 本地模块/脚本目录后按本地文件添加模块；若改用远程托管，把下面 script_url
+# 换成脚本的 https 直链即可。
+# 运行时间：cron 写死在下方 schedule 里（每天 08:00），不像 Loon 能在设置里
+# 改 CRONEXP；要改时间直接改 cron 那一行（分 时 日 月 周）。
+# 脚本抓两个数据源都用 policy DIRECT 直连，不影响浏览器走代理的规则。
+
+name: 今日油价
+description: 查询所选省份汽油/柴油指导价及下轮调价趋势，并按所选城市和品牌（海湾石油/壳牌）附上当地优惠站实测价，每天08:00定时通知。省份、城市、品牌可在模块设置中修改，改时间需改本文件 cron。
+author: Muse
+icon: https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/26fd.png
+
+env_schema:
+  REGION:
+    name: 省份
+    description: "选择查询指导价的省份（拼音）：hainan海南 beijing北京 tianjin天津 hebei河北 shanxi山西 neimenggu内蒙古 liaoning辽宁 jilin吉林 heilongjiang黑龙江 shanghai上海 jiangsu江苏 zhejiang浙江 anhui安徽 fujian福建 jiangxi江西 shandong山东 henan河南 hubei湖北 hunan湖南 guangdong广东 guangxi广西 chongqing重庆 sichuan四川 guizhou贵州 yunnan云南 xizang西藏 gansu甘肃 qinghai青海 ningxia宁夏 xinjiang新疆"
+    default_value: hainan
+    options:
+      - hainan
+      - beijing
+      - tianjin
+      - hebei
+      - shanxi
+      - neimenggu
+      - liaoning
+      - jilin
+      - heilongjiang
+      - shanghai
+      - jiangsu
+      - zhejiang
+      - anhui
+      - fujian
+      - jiangxi
+      - shandong
+      - henan
+      - hubei
+      - hunan
+      - guangdong
+      - guangxi
+      - chongqing
+      - sichuan
+      - guizhou
+      - yunnan
+      - xizang
+      - gansu
+      - qinghai
+      - ningxia
+      - xinjiang
+  CITY:
+    name: 城市
+    description: 选择查询优惠站的城市（数据来自小熊油耗车友实测）
+    default_value: 海口市
+    options:
+      - 海口市
+      - 广州市
+      - 深圳市
+      - 佛山市
+      - 东莞市
+      - 珠海市
+      - 北京市
+      - 上海市
+      - 天津市
+      - 重庆市
+      - 成都市
+      - 武汉市
+      - 长沙市
+      - 南京市
+      - 杭州市
+      - 苏州市
+      - 西安市
+      - 郑州市
+      - 济南市
+      - 青岛市
+      - 沈阳市
+      - 大连市
+      - 哈尔滨市
+      - 长春市
+      - 石家庄市
+      - 太原市
+      - 合肥市
+      - 福州市
+      - 厦门市
+      - 南昌市
+      - 昆明市
+      - 贵阳市
+      - 南宁市
+      - 兰州市
+      - 乌鲁木齐市
+      - 呼和浩特市
+      - 银川市
+      - 西宁市
+      - 拉萨市
+      - 三亚市
+      - 文昌市
+      - 澄迈县
+      - 琼海市
+      - 儋州市
+      - 万宁市
+  BRAND:
+    name: 优惠品牌
+    description: gulf海湾石油 shell壳牌 any不限品牌取最便宜 none不查优惠价
+    default_value: gulf
+    options:
+      - gulf
+      - shell
+      - any
+      - none
+
+scriptings:
+  - schedule:
+      name: 今日油价
+      # 每天 08:00；改运行时间改这一行（5 段：分 时 日 月 周）
+      cron: "0 8 * * *"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/oil-price.js"
+      timeout: 120
+      env:
+        REGION: hainan
+        CITY: 海口市
+        BRAND: gulf

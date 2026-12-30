@@ -1,0 +1,17 @@
+# Egern 模块: 百度网盘解锁倍速 (移植自 chengkongyiban/Loon 的 BaiduCloud.plugin, 原作者 @Nobyda)
+# 原插件: https://raw.githubusercontent.com/chengkongyiban/Loon/main/Loon-Gallery/BaiduCloud.plugin
+# 导入: 本文件与 baiducloud.js 同目录, script_url 改为实际 URL/本地路径
+name: "百度网盘解锁倍速"
+description: "百度网盘解锁在线视频倍率/清晰度"
+author: "@Nobyda"
+homepage: "https://github.com/chengkongyiban/Loon"
+icon: "https://github.com/Toperlock/Quantumult/raw/main/icon/Shin-chan/Shin-chan-1052.png"
+scriptings:
+  - http_response:
+      name: "BaiduCloud"
+      match: "https://pan\\.baidu\\.com/rest/\\d\\.\\d/membership/user"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/baiducloud.js"
+      body_required: true
+mitm:
+  hostnames:
+    - "pan.baidu.com"

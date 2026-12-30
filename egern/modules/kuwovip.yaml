@@ -1,0 +1,23 @@
+# Egern 模块: 酷我音乐解锁会员 (移植自 chmg2025 的 Loon 插件 kuwovip.lpx)
+# 原插件: https://raw.githubusercontent.com/chmg2025/script/main/kuwovip.lpx
+# 导入: 将本文件与 kuwovip.js 放同一目录/同一可访问地址, script_url 改为 kuwovip.js 的实际 URL 或本地路径
+name: "酷我音乐"
+description: "解锁会员及歌曲(支持标准版和纯净版)"
+author: "chmg2025"
+homepage: "https://github.com/chmg2025/script"
+scriptings:
+  - http_response:
+      name: "酷我音乐 response"
+      match: "^https?://(vip1\\.kuwo\\.cn/vip/(v2/user/vip|enc/user/vip)\\?op=ui|musicpay\\.kuwo\\.cn/music\\.pay\\?newver|[a-z0-9A-Z]+\\.kuwo\\.cn/mobi\\.s\\?f=kwxs|integralapi\\.kuwo\\.cn/api/v1/online/bottomTab/abConfig).*"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/kuwovip.js"
+      body_required: true
+      timeout: 60
+  - http_request:
+      name: "酷我音乐 request"
+      match: "^https?://((nmobi|mobi)\\.kuwo\\.cn/mobi\\.s\\?f=kuwo&q=|musicpay\\.kuwo\\.cn/music\\.pay\\?newver)"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/kuwovip.js"
+      body_required: true
+      timeout: 60
+mitm:
+  hostnames:
+    - "*.kuwo.cn"

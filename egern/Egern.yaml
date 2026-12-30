@@ -1,0 +1,1366 @@
+# ============================================================
+# Egern 配置文件（由 Paul 的 Loon 配置 iPhone.lcf 转换，2026-12-31）
+# 语法依据：Egern 官方文档 Configuration Example / Policy Groups
+#           https://egernapp.com/docs/configuration/example/
+#
+# 【导入前必须自己填的占位符】
+#   1. 三个订阅地址：搜索「你的订阅地址1/2/3」，换成 Loon 里
+#      LXCLOUD良心云 / chuixueyun / Kitty network 的订阅 URL
+#      （出于安全，转换时没有把真实订阅地址写进这个文件）
+#   2. Oracle首尔节点：proxies 里的服务器地址和 UUID（自建节点凭证未写入）
+#   3. MITM 证书：mitm.ca_p12 为空，导入后在 Egern 里生成并信任新证书
+#   4. 顺丰速运本地脚本 sfsy.js 需自行放入（原为禁用状态）
+#
+# 【无法等价转换 / 只能注释的部分】
+#   - Loon 插件 78 个（启用 40 / 禁用 38）迁移结果（2026-12-31）：
+#     已写入 modules 段 34 个（启用 13：Egern 版 9 + Surge 版 4；
+#     禁用 21：Egern 版 5 + Surge 版 16，enabled 与 Loon 一致）。
+#     无替换 20 个已重写（2026-12-31）：成功 14 个（自制 6 + 第三方 8）
+#     + 部分移植 2 个（devchristian Spotify/YouTube，protobuf 核心未移植）
+#     已写入 modules 段引用 egern-modules/ 本地模块；无法重写 4 个
+#     （loon_resource_parser、PingMe&WeTalk 脚本 403、ip-toolbox、
+#     18-sexbjcam 本地无 URL）。无法核实 24 个（kelee 23 +
+#     iRingo LocationService 1），逐个结果见文件末尾注释清单。
+#     重写模块需把 egern-modules/ 的 .yaml+.js 一起导入；巴士签到
+#     Cookie、Discord AI key、PingMe 密钥、migu/mgtv 凭据需手动填。
+#     kelee 官方未核实到 Surge/Egern 版（只有 Loon .lpx，市面 Surge 版
+#     为第三方转换，未采用）；自制插件（TG推送/油价/巴士签到等）无
+#     Surge 版，需 Script-Hub 转换或重做。部分 Surge 模块扩展名为
+#     .module 而非 .sgmodule，Egern 能否直接导入需实测（已逐个标注）。
+#     插件自定义参数未自动迁移，标注需手动填的请在模块设置里重填。
+#   - Tailscale 本地节点：Egern 无 Tailscale 协议，未转换（原配置里
+#     它也不在 PROXY 组内，仅保留 tailscale.com 直连规则）。
+#   - REJECT-NO-DROP 规则 1 条已降级为 REJECT（Egern 无此策略）。
+#   - Available 组：Loon 是在展开的节点上 fallback，Egern 改为在
+#     Oracle首尔 + 六个地区组之间 fallback，语义接近但不完全一致。
+#   - Loon General 无等价项（未转换）：disable-stun、sni-sniffing、
+#     ip-mode=dual、dns-reject-mode、domain-reject-mode、
+#     udp-fallback-mode=REJECT、resource-parser（Sub-Store 解析器，
+#     Egern 订阅格式不同，需确认机场订阅能被 Egern 直接解析）、
+#     test-timeout、switch-node-after-failure-times、interface-mode、
+#     mitm-on-wifi-access、skip-proxy（已并入 bypass_tunnel_proxy 参考）。
+#   - ssid-trigger 已转成 conditional 组 NetworkSwitch（SSID 是原配置
+#     里的示例名 Wi-Fi name1/2，需改成真实 Wi-Fi 名；该组未被规则引用）。
+#   - 禁用的远程规则集 9 个列在 rules 段后注释里，未启用
+#     （与 Loon 里保持禁用一致）；想启用就把对应 rule_set 取消注释
+#     并移到 default 之前。
+#   - 远程规则集 URL 沿用 Loon 版 .list 链接，Egern rule_set 对
+#     Surge/Loon 格式规则集的兼容程度请导入后实测，个别不生效的
+#     换作者提供的 Egern/Clash 版规则集。
+#
+# 【转换计数】
+#   策略组 44 个（含 3 个订阅组、32 个原 Loon 组、
+#   8 个原无组筛选器新建组、1 个 conditional 组）
+#   本地规则 51 条 + 启用远程规则集 25 个 + default
+#   DNS 转发 20 条、hosts 2 条、MITM hostname 19 个
+#   本地脚本 7 个（全部保持禁用）
+# ============================================================
+
+ipv6: true
+http_port: 7222
+socks_port: 7221
+allow_external_connections: true
+vif_only: true
+block_quic: false
+close_connections_on_policy_change: true
+bypass_tunnel_proxy:
+- 10.0.0.0/8
+- 100.64.0.0/10
+- 127.0.0.0/8
+- 169.254.0.0/16
+- 172.16.0.0/12
+- 192.0.0.0/24
+- 192.0.2.0/24
+- 192.88.99.0/24
+- 192.168.0.0/16
+- 198.51.100.0/24
+- 203.0.113.0/24
+- 224.0.0.0/4
+- 255.255.255.255/32
+real_ip_domains:
+- '*.lan'
+- cable.auth.com
+- '*.msftconnecttest.com'
+- '*.msftncsi.com'
+- network-test.debian.org
+- detectportal.firefox.com
+- resolver1.opendns.com
+- '*.srv.nintendo.net'
+- '*.stun.playstation.net'
+- xbox.*.microsoft.com
+- '*.xboxlive.com'
+- stun.*
+- global.turn.twilio.com
+- global.stun.twilio.com
+- localhost.*.qq.com
+- '*.logon.battlenet.com.cn'
+- '*.logon.battle.net'
+- '*.blzstatic.cn'
+- '*.cmpassport.com'
+- id6.me
+- open.e.189.cn
+- mdn.open.wo.cn
+- opencloud.wostore.cn
+- auth.wosms.cn
+- '*.jegotrip.com.cn'
+- '*.icitymobile.mobi'
+- '*.pingan.com.cn'
+- '*.cmbchina.com'
+- '*.cmbchina.com.cn'
+- '*?miwifi.com'
+- pool.ntp.org
+- '*.pool.ntp.org'
+- ntp.*.com
+- time.*.com
+- ntp?.*.com
+- time?.*.com
+- time.*.gov
+- time.*.edu.cn
+- '*.ntp.org.cn'
+- time.*.apple.com
+- PDC._msDCS.*.*
+- DC._msDCS.*.*
+- GC._msDCS.*.*
+hijack_dns:
+- '*:53'
+geoip_db_url: https://geodata.kelee.one/Country-Masaiki.mmdb
+asn_db_url: https://geodata.kelee.one/GeoLite2-ASN-P3TERX.mmdb
+proxy_latency_test_url: http://www.google.com/generate_204
+direct_latency_test_url: http://wifi.vivo.com.cn/generate_204
+dns:
+  bootstrap:
+  - system
+  - 223.5.5.5
+  - 119.29.29.29
+  upstreams:
+    AliDoH:
+    - https://dns.alidns.com/dns-query
+    - https://223.5.5.5/dns-query
+    AliDNS-UDP:
+    - 223.5.5.5
+    TencentDNS-119.28:
+    - 119.28.28.28
+    DNSPod-119.29:
+    - 119.29.29.29
+    GoogleDNS-8.8.4.4:
+    - 8.8.4.4
+  forward:
+  - wildcard:
+      match: '*.taobao.com'
+      value: AliDNS-UDP
+  - wildcard:
+      match: '*.tmall.com'
+      value: AliDNS-UDP
+  - wildcard:
+      match: '*.jd.com'
+      value: TencentDNS-119.28
+  - wildcard:
+      match: '*.qq.com'
+      value: TencentDNS-119.28
+  - wildcard:
+      match: '*.tencent.com'
+      value: TencentDNS-119.28
+  - wildcard:
+      match: '*.alicdn.com'
+      value: AliDNS-UDP
+  - wildcard:
+      match: '*.aliyun.com'
+      value: AliDNS-UDP
+  - wildcard:
+      match: '*.weixin.com'
+      value: TencentDNS-119.28
+  - wildcard:
+      match: '*.163.com'
+      value: DNSPod-119.29
+  - wildcard:
+      match: '*.126.com'
+      value: DNSPod-119.29
+  - wildcard:
+      match: '*.126.net'
+      value: DNSPod-119.29
+  - wildcard:
+      match: '*.127.net'
+      value: DNSPod-119.29
+  - wildcard:
+      match: '*.netease.com'
+      value: DNSPod-119.29
+  - wildcard:
+      match: '*.mi.com'
+      value: DNSPod-119.29
+  - wildcard:
+      match: '*.xiaomi.com'
+      value: DNSPod-119.29
+  - wildcard:
+      match: '*.bilibili.com'
+      value: DNSPod-119.29
+  - wildcard:
+      match: '*testflight.apple.com'
+      value: 8.8.4.4
+  - wildcard:
+      match: dl.google.com
+      value: DNSPod-119.29
+  - wildcard:
+      match: dl.l.google.com
+      value: DNSPod-119.29
+  - wildcard:
+      match: '*'
+      value: AliDoH
+  hosts:
+    iosapps.itunes.apple.com: iosapps.itunes.apple.com.download.ks-cdn.com
+    mtalk.google.com: 108.177.125.188
+proxies:
+- vmess:
+    name: Oracle首尔
+    server: 你的Oracle服务器地址
+    port: 443
+    user_id: 你的Oracle节点UUID
+    security: auto
+    udp_relay: true
+policy_groups:
+- external:
+    name: LXCLOUD良心云
+    type: select
+    urls:
+    - 你的订阅地址1（LXCLOUD良心云）
+    update_interval: 86400
+- external:
+    name: chuixueyun
+    type: select
+    urls:
+    - 你的订阅地址2（chuixueyun）
+    update_interval: 86400
+- external:
+    name: Kitty network
+    type: select
+    urls:
+    - 你的订阅地址3（Kitty network）
+    update_interval: 86400
+- select:
+    name: PROXY
+    policies:
+    - Available
+    - chuixueyun select
+    - Oracle首尔
+    - chuixueyun auto
+    - Kitty network select
+    - Kitty network Auto
+    - LXCLOUD select
+    - LXCLOUD auto
+    latency_test_url: http://www.google.com/generate_204
+    icon: https://raw.githubusercontent.com/shindgewongxj/WHATSINStash/main/icon/games.png
+- select:
+    name: FastNodes
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: ^(🇯🇵Japan 02|🇯🇵Japan 03|🇹🇼Taiwan 03|🇭🇰Hong Kong 03|🇯🇵日本•移联02|🇯🇵日本高速04|BGP|CUCM|🇯🇵日本高速03|BGP|CUCM|🇯🇵日本高速05|BGP|CUCM|🇸🇬新加坡高速05|BGP|CTCUCM|0.5x|🇭🇰Hong Kong 04)$
+- load_balance:
+    name: 轮训调度
+    policies:
+    - PROXY
+    - Available
+    - 随机负载
+    interval: 60
+    timeout: 3
+    algorithm: round_robin
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/Roundrobin.png
+- load_balance:
+    name: 随机负载
+    policies:
+    - HongKong
+    - Taiwan
+    - United States
+    - Singapore
+    - Japan
+    - Korea
+    - United Kingdom
+    - Russia
+    - Turkey
+    - India
+    - Germany
+    - Canada
+    interval: 60
+    timeout: 3
+    algorithm: hash
+    latency_test_url: http://www.gstatic.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bypass.png
+- fallback:
+    name: Available
+    policies:
+    - Oracle首尔
+    - HongKong
+    - Taiwan
+    - Japan
+    - Korea
+    - United States
+    - Singapore
+    interval: 600
+    timeout: 3
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Available.png
+- select:
+    name: Kitty network select
+    policies:
+    - Kitty network
+    flatten: true
+- auto_test:
+    name: Kitty network Auto
+    policies:
+    - Kitty network
+    flatten: true
+    interval: 300
+    tolerance: 50
+- select:
+    name: chuixueyun select
+    policies:
+    - chuixueyun
+    flatten: true
+- auto_test:
+    name: chuixueyun auto
+    policies:
+    - chuixueyun
+    flatten: true
+    interval: 600
+    tolerance: 200
+- select:
+    name: LXCLOUD select
+    policies:
+    - LXCLOUD良心云
+    flatten: true
+- auto_test:
+    name: LXCLOUD auto
+    policies:
+    - LXCLOUD良心云
+    flatten: true
+    interval: 300
+    tolerance: 200
+- select:
+    name: TikTok
+    policies:
+    - PROXY
+    - HongKong
+    - Taiwan
+    - United States
+    - Singapore
+    - Russia
+    - Japan
+    - Korea
+    - Turkey
+    - United Kingdom
+    - India
+    - Canada
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Orz-3/mini/master/Color/TikTok.png
+- select:
+    name: Google
+    policies:
+    - PROXY
+    - HongKong
+    - Taiwan
+    - United States
+    - Singapore
+    - Russia
+    - Japan
+    - Korea
+    - Turkey
+    - United Kingdom
+    - India
+    - Canada
+    - 轮训调度
+    - 随机负载
+    - United States Select
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png
+- select:
+    name: Spotify
+    policies:
+    - PROXY
+    - Japan
+    - Korea
+    - HongKong
+    - United States
+    - Taiwan
+    - Singapore
+    - Russia
+    - India
+    - Turkey
+    - United Kingdom
+    - Canada
+    - United States Select
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/spotify.png
+- select:
+    name: YouTube
+    policies:
+    - PROXY
+    - HongKong
+    - Taiwan
+    - United States
+    - Singapore
+    - Russia
+    - Japan
+    - Korea
+    - Turkey
+    - United Kingdom
+    - India
+    - Canada
+    - United States Select
+    latency_test_url: http://www.google.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png
+- select:
+    name: X
+    policies:
+    - PROXY
+    - HongKong
+    - Taiwan
+    - United States
+    - Singapore
+    - Russia
+    - Japan
+    - Korea
+    - Turkey
+    - United Kingdom
+    - India
+    - Canada
+    - United States Select
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/x.png
+- select:
+    name: 微软服务
+    policies:
+    - DIRECT
+    - PROXY
+    - United States
+    - HongKong
+    - Singapore
+    - Japan
+    - Taiwan
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png
+- auto_test:
+    name: HongKong
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)(🇭🇰|香港|湾仔|九龙|Hong\s*Kong|(?<![A-Za-z])(?:HK)(?![A-Za-z]))
+    interval: 600
+    tolerance: 100
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png
+- auto_test:
+    name: Taiwan
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)(🇹🇼|台湾|台北|台中|台南|高雄|基隆|新竹|桃园|花莲|Taiwan|Taipei|(?<![A-Za-z])(?:TW)(?![A-Za-z]))
+    interval: 300
+    tolerance: 100
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png
+- auto_test:
+    name: United States
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)(🇺🇸|美国|纽约|洛杉矶|西雅图|芝加哥|达拉斯|波特兰|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|圣何塞|圣克拉拉|United States|USA|(?<![A-Za-z])(?:US)(?![A-Za-z]))
+    interval: 600
+    tolerance: 100
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png
+- select:
+    name: United States Select
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)(🇺🇸|美国|纽约|洛杉矶|西雅图|芝加哥|达拉斯|波特兰|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|圣何塞|圣克拉拉|United States|USA|(?<![A-Za-z])(?:US)(?![A-Za-z]))
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png
+- auto_test:
+    name: Singapore
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)(🇸🇬|新加坡|狮城|Singapore|(?<![A-Za-z])(?:SG)(?![A-Za-z]))
+    interval: 600
+    tolerance: 100
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png
+- auto_test:
+    name: Japan
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)(🇯🇵|日本|东京|大阪|埼玉|名古屋|福冈|仙台|京都|川日|泉日|沪日|深日|Japan|Tokyo|Osaka|(?<![A-Za-z])(?:JP)(?![A-Za-z]))
+    interval: 600
+    tolerance: 100
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png
+- auto_test:
+    name: Korea
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)(🇰🇷|韩国|南韩|南朝鲜|首尔|釜山|春川|South Korea|Korea|Seoul|(?<![A-Za-z])(?:KR|KOR)(?![A-Za-z]))
+    interval: 600
+    tolerance: 100
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Korea.png
+- auto_test:
+    name: United Kingdom
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)(🇬🇧|英国|伦敦|United Kingdom|London|(?<![A-Za-z])(?:UK|GB)(?![A-Za-z]))
+    interval: 600
+    tolerance: 100
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_Kingdom.png
+- auto_test:
+    name: Russia
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)(🇷🇺|俄罗斯|莫斯科|圣彼得堡|喀山|乌法|新西伯利亚|下诺夫哥罗德|沃罗涅什|Russia|Moscow|(?<![A-Za-z])(?:RU)(?![A-Za-z]))
+    interval: 600
+    tolerance: 100
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Russia.png
+- auto_test:
+    name: Turkey
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)(🇹🇷|土耳其|伊斯坦布尔|安卡拉|Turkey|Türkiye|Istanbul|(?<![A-Za-z])(?:TR)(?![A-Za-z]))
+    interval: 600
+    tolerance: 100
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Turkey.png
+- auto_test:
+    name: India
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)(🇮🇳|印度|孟买|新德里|德里|高知|金奈|班加罗尔|海得拉巴|加尔各答|India|Mumbai|Delhi|Chennai|Bengaluru|Hyderabad|Kolkata|(?<![A-Za-z])(?:IN|IND)(?![A-Za-z]))
+    interval: 600
+    tolerance: 100
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/India.png
+- auto_test:
+    name: Germany
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)(🇩🇪|德国|柏林|慕尼黑|汉堡|科隆|法兰克福|Germany|Berlin|Munich|Frankfurt|(?<![A-Za-z])(?:DE|DEU)(?![A-Za-z]))
+    interval: 600
+    tolerance: 100
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Germany.png
+- auto_test:
+    name: Canada
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)(🇨🇦|加拿大|多伦多|温哥华|蒙特利尔|卡尔加里|埃德蒙顿|渥太华|温尼伯|魁北克|维多利亚|哈利法克斯|Canada|Toronto|Vancouver|Montreal|Calgary|Edmonton|Ottawa|Winnipeg|Quebec|Victoria|Halifax|(?<![A-Za-z])(?:CA)(?![A-Za-z]))
+    interval: 600
+    tolerance: 100
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Canada.png
+- auto_test:
+    name: Other_Area
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)^(?!.*(Tailscale|订阅|通知|推荐|剩余|流量|到期|网易云|Netease|unblock|🇭🇰|香港|🇹🇼|台湾|Taiwan|🇺🇸|美国|United States|🇸🇬|新加坡|Singapore|🇬🇧|英国|United Kingdom|🇷🇺|俄罗斯|Russia|🇯🇵|日本|Japan|🇰🇷|韩国|Korea|首尔|🇹🇷|土耳其|Turkey|🇮🇳|印度|India|🇩🇪|德国|Germany|🇨🇦|加拿大|Canada)).+$
+    interval: 600
+    tolerance: 100
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Europe_Map.png
+- select:
+    name: 苹果服务
+    policies:
+    - DIRECT
+    latency_test_url: http://cp.cloudflare.com/generate_204
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple.png
+- auto_test:
+    name: Thailand
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)^(?=.*(🇹🇭|泰国|曼谷|Thailand|Bangkok|(?<![A-Za-z])(?:TH)(?![A-Za-z])))(?!.*(回国|校园|游戏|教育|GAME|IPV6)).*$
+    interval: 600
+    tolerance: 100
+- auto_test:
+    name: France
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)^(?=.*(🇫🇷|法国|巴黎|France|Paris|(?<![A-Za-z])(?:FR)(?![A-Za-z])))(?!.*(回国|校园|游戏|教育|GAME|IPV6)).*$
+    interval: 600
+    tolerance: 100
+- auto_test:
+    name: Netherlands
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)^(?=.*(🇳🇱|荷兰|阿姆斯特丹|Netherlands|Holland|Amsterdam|(?<![A-Za-z])(?:NL)(?![A-Za-z])))(?!.*(回国|校园|游戏|教育|GAME|IPV6)).*$
+    interval: 600
+    tolerance: 100
+- auto_test:
+    name: SouthAfrica
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)^(?=.*(🇿🇦|南非|约翰内斯堡|开普敦|South Africa|Johannesburg|Cape Town|(?<![A-Za-z])(?:ZA)(?![A-Za-z])))(?!.*(回国|校园|游戏|教育|GAME|IPV6)).*$
+    interval: 600
+    tolerance: 100
+- auto_test:
+    name: Philippines
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)^(?=.*(🇵🇭|菲律宾|马尼拉|Philippines|Manila|(?<![A-Za-z])(?:PH)(?![A-Za-z])))(?!.*(回国|校园|游戏|教育|GAME|IPV6)).*$
+    interval: 600
+    tolerance: 100
+- auto_test:
+    name: Argentina
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)^(?=.*(🇦🇷|阿根廷|布宜诺斯艾利斯|Argentina|Buenos Aires|(?<![A-Za-z])(?:AR)(?![A-Za-z])))(?!.*(回国|校园|游戏|教育|GAME|IPV6)).*$
+    interval: 600
+    tolerance: 100
+- auto_test:
+    name: Ireland
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)^(?=.*(🇮🇪|爱尔兰|都柏林|Ireland|Dublin|(?<![A-Za-z])(?:IE|IRL)(?![A-Za-z])))(?!.*(回国|校园|游戏|教育|GAME|IPV6)).*$
+    interval: 600
+    tolerance: 100
+- auto_test:
+    name: AllNodes
+    policies:
+    - LXCLOUD良心云
+    - chuixueyun
+    - Kitty network
+    - Oracle首尔
+    flatten: true
+    filter: (?i)^(?!.*(Tailscale|订阅|通知|推荐|剩余|流量|到期)).+$
+    interval: 600
+    tolerance: 100
+- conditional:
+    name: NetworkSwitch
+    rules:
+    - ssid:
+        match: Wi-Fi name1
+        policy: DIRECT
+    - ssid:
+        match: Wi-Fi name2
+        policy: PROXY
+    default_policy: PROXY
+rules:
+- domain_keyword:
+    match: ads3-normal
+    policy: REJECT
+- domain_keyword:
+    match: ads5-normal
+    policy: REJECT
+- domain:
+    match: eap.alipay.com
+    policy: REJECT
+- domain_suffix:
+    match: ecombdapi.com
+    policy: REJECT
+- domain:
+    match: ecomuser.snssdk.com
+    policy: REJECT
+- domain_keyword:
+    match: applog
+    policy: REJECT
+- domain_keyword:
+    match: misc-lf
+    policy: REJECT
+- domain_keyword:
+    match: misc-lq
+    policy: REJECT
+- domain_suffix:
+    match: ugsdk.cn
+    policy: REJECT
+- domain_keyword:
+    match: gecko3
+    policy: REJECT
+- domain_keyword:
+    match: gecko5
+    policy: REJECT
+- domain:
+    match: gecko.zijieapi.com
+    policy: REJECT
+- domain_keyword:
+    match: mssdk
+    policy: REJECT
+- domain_keyword:
+    match: webcast3-open
+    policy: REJECT
+- domain_keyword:
+    match: webcast5-open
+    policy: REJECT
+- domain_suffix:
+    match: tailscale.com
+    policy: DIRECT
+- domain_keyword:
+    match: ttvnw
+    policy: Korea
+- domain_keyword:
+    match: ttvb
+    policy: Korea
+- domain_keyword:
+    match: sooplive
+    policy: Korea
+- domain_keyword:
+    match: qiyoujiage.com
+    policy: PROXY
+- domain:
+    match: www.hentaiclub.net
+    policy: PROXY
+- domain:
+    match: c.emby.wtf
+    policy: Singapore
+- domain_keyword:
+    match: '161611'
+    policy: Singapore
+- domain_keyword:
+    match: bomtoon.tw
+    policy: Taiwan
+- domain:
+    match: missav.com
+    policy: United States
+- domain:
+    match: twkan.com
+    policy: Taiwan
+- domain_suffix:
+    match: giffgaff.com
+    policy: United Kingdom
+- domain_keyword:
+    match: app.dsx.ac
+    policy: DIRECT
+- domain_keyword:
+    match: ykt
+    policy: DIRECT
+- domain_keyword:
+    match: z-lib
+    policy: United States
+- domain:
+    match: msmp.abchina.com.cn
+    policy: REJECT
+- domain:
+    match: apple-relay.apple.com
+    policy: PROXY
+- domain_suffix:
+    match: analytics.tuhu.com
+    policy: DIRECT
+- domain:
+    match: china.huawei-cloud.shop
+    policy: DIRECT
+- domain:
+    match: blackhole.m.jd.com
+    policy: DIRECT
+- domain_keyword:
+    match: qunar
+    policy: DIRECT
+- domain_keyword:
+    match: qunarzz
+    policy: DIRECT
+- domain:
+    match: cdn.jsdelivr.net
+    policy: PROXY
+- domain:
+    match: boxjs.net
+    policy: PROXY
+- domain_keyword:
+    match: sex8
+    policy: PROXY
+- ip_cidr:
+    match: 10.0.0.0/8
+    policy: DIRECT
+- ip_cidr:
+    match: 127.0.0.0/8
+    policy: DIRECT
+- ip_cidr:
+    match: 172.16.0.0/12
+    policy: DIRECT
+- ip_cidr:
+    match: 192.168.0.0/16
+    policy: DIRECT
+- ip_cidr:
+    match: 224.0.0.0/24
+    policy: DIRECT
+- ip_cidr:
+    match: 164.52.102.0/24
+    policy: DIRECT
+- ip_cidr:
+    match: 203.107.1.1/24
+    policy: REJECT
+- ip_cidr:
+    match: 119.28.28.28/32
+    policy: DIRECT
+- ip_cidr:
+    match: 95.161.76.100/31
+    policy: REJECT
+    no_resolve: true
+- domain:
+    match: ocsp.apple.com
+    policy: REJECT
+- geoip:
+    match: CN
+    policy: DIRECT
+- rule_set:
+    match: https://gist.githubusercontent.com/huanter233/95cf52347b06d179cb12ad6dd92d7c6a/raw/Siri&Claude.list
+    policy: United States
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/SIJULY/rules/main/muse.list
+    policy: FastNodes
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Advertising/Advertising.list
+    policy: REJECT
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Advertising/Advertising_Domain.list
+    policy: REJECT
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Yandex/Yandex.list
+    policy: United States Select
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/YouTubeMusic/YouTubeMusic.list
+    policy: YouTube
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/TikTok/TikTok.list
+    policy: LXCLOUD auto
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Microsoft/Microsoft.list
+    policy: 微软服务
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/dler-io/Rules/main/Surge/Surge%203/Provider/Media/Spotify.list
+    policy: Spotify
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Whatsapp/Whatsapp.list
+    policy: United States
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Instagram/Instagram.list
+    policy: YouTube
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Reddit/Reddit.list
+    policy: PROXY
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/iCloud/iCloud.list
+    policy: Taiwan
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/AppleMedia/AppleMedia.list
+    policy: United States
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/YouTube/YouTube.list
+    policy: YouTube
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Twitter/Twitter.list
+    policy: X
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/GitHub/GitHub.list
+    policy: PROXY
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Telegram/Telegram.list
+    policy: PROXY
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/TestFlight/TestFlight.list
+    policy: PROXY
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/AppStore/AppStore.list
+    policy: DIRECT
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Direct/Direct.list
+    policy: DIRECT
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/WeChat/WeChat.list
+    policy: DIRECT
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaCompanyIp.list
+    policy: DIRECT
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaDomain.list
+    policy: DIRECT
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ChinaIPs/ChinaIPs.list
+    policy: DIRECT
+    update_interval: 86400
+- default:
+    policy: PROXY
+scriptings:
+- generic:
+    name: Spotify
+    script_url: https://raw.githubusercontent.com/MCdasheng/Loon/main/Streaming/Spotify.js
+    disabled: true
+- generic:
+    name: GeoLocation
+    script_url: https://raw.githubusercontent.com/Loon0x00/LoonExampleConfig/master/Script/generic_example.js
+    disabled: true
+- generic:
+    name: YouTube-解锁查询
+    script_url: https://raw.githubusercontent.com/Loon0x00/LoonScript/main/MediaCheck/ytb_check.js
+    disabled: true
+- generic:
+    name: 流媒体-解锁查询
+    script_url: https://raw.githubusercontent.com/Loon0x00/LoonScript/main/MediaCheck/check.js
+    disabled: true
+- schedule:
+    name: 吾爱破解
+    cron: 1 8 * * *
+    script_url: https://raw.githubusercontent.com/NobyDa/Script/master/52pojie-DailyBonus/52pojie.js
+    disabled: true
+- schedule:
+    name: 顺丰速运
+    cron: 3 8 * * *
+    script_url: sfsy.js（本地脚本，需自行放入）
+    disabled: true
+- http_response:
+    name: 顺丰速运获取token
+    match: ^https://mcs-mimp-web\.sf-express\.com/mcs-mimp/share/weChat/shareGiftReceiveRedirect.+
+    script_url: sfsy.js（本地脚本，需自行放入）
+    timeout: 60
+    disabled: true
+mitm:
+  ca_p12: ''
+  ca_passphrase: '123456'
+  hostnames:
+    includes:
+    - static-main.frdic.com
+    - static.frdic.com
+    - app.dsx.ac
+    - 59.28.113.10
+    - 106.11.25.120
+    - api.adprod.cn
+    - wxa.wxs.qq.com
+    - wximg.wxs.qq.com
+    - wxsmw.wxs.qq.com
+    - www.javbus.com
+    - club.yili.com
+    - api.tuhu.cn
+    - mcs-mimp-web.sf-express.com
+    - sytgate.jslife.com.cn
+    - h5.youzan.com
+    - xh-vip-api.a-touchin.com
+    - webapi2.qmai.cn
+    - webapi.qmai.cn
+    - qmwebapi.qmai.cn
+default_subscription_group: PROXY
+modules:
+  # Egern 版
+  - name: "DualSubs Universal"
+    url: "https://github.com/DualSubs/Universal/releases/latest/download/DualSubs.Universal.yaml"
+    enabled: true
+    update_interval: 86400
+  # Egern 版
+  - name: "DualSubs YouTube"
+    url: "https://github.com/DualSubs/YouTube/releases/latest/download/DualSubs.YouTube.yaml"
+    enabled: true
+    update_interval: 86400
+  # Egern 版
+  - name: "DualSubs Spotify"
+    url: "https://github.com/DualSubs/Spotify/releases/latest/download/DualSubs.Spotify.yaml"
+    enabled: true
+    update_interval: 86400
+  # Egern 版
+  - name: "iRingo TVKit"
+    url: "https://github.com/NSRingo/TVKit/releases/latest/download/iRingo.TVKit.yaml"
+    enabled: true
+    update_interval: 86400
+  # Egern 版
+  - name: "BiliBili Redirect"
+    url: "https://github.com/Biliverse/Redirect/releases/latest/download/BiliBili.Redirect.yaml"
+    enabled: true
+    update_interval: 86400
+  # Egern 版；自定义参数未迁移，需在模块设置里重填
+  - name: "Biliverse Enhanced"
+    url: "https://github.com/Biliverse/Enhanced/releases/latest/download/Biliverse.Enhanced.yaml"
+    enabled: true
+    update_interval: 86400
+  # Egern 版；Proxies.HKG/TWN 等策略名参数需按本配置组名核对
+  - name: "BiliBili Global"
+    url: "https://github.com/Biliverse/Global/releases/latest/download/BiliBili.Global.yaml"
+    enabled: true
+    update_interval: 86400
+  # Egern 版
+  - name: "BiliBili ADBlock"
+    url: "https://github.com/Biliverse/ADBlock/releases/latest/download/BiliBili.ADBlock.yaml"
+    enabled: true
+    update_interval: 86400
+  # Egern 版
+  - name: "Script-Hub"
+    url: "https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/modules/script-hub.egern.yaml"
+    enabled: true
+    update_interval: 86400
+  # Surge 版；Loon 里自定义 CRON 08:16 需在模块参数里手动填
+  - name: "起点读书签到"
+    url: "https://raw.githubusercontent.com/Yuheng0101/X/main/Tasks/QDReader/profiles/qdreader.surge.sgmodule"
+    enabled: true
+    update_interval: 86400
+  # Surge 版；扩展名 .module 非 .sgmodule，Egern 能否直接导入需实测
+  - name: "Spotify会员解锁 app2smile"
+    url: "https://raw.githubusercontent.com/app2smile/rules/master/module/spotify.module"
+    enabled: true
+    update_interval: 86400
+  # Surge 版
+  - name: "ONE"
+    url: "https://one-api.zzxu.de/one/one.sgmodule"
+    enabled: true
+    update_interval: 86400
+  # Surge 版
+  - name: "BoxJS"
+    url: "https://raw.githubusercontent.com/chavyleung/scripts/master/box/rewrite/boxjs.rewrite.surge.sgmodule"
+    enabled: true
+    update_interval: 86400
+  # Egern 版
+  - name: "DualSubs Netflix"
+    url: "https://github.com/DualSubs/Netflix/releases/download/v0.6.1/DualSubs.Netflix.yaml"
+    enabled: false
+    update_interval: 86400
+  # Egern 版
+  - name: "iRingo News"
+    url: "https://github.com/NSRingo/News/releases/download/v3.2.1/iRingo.News.yaml"
+    enabled: false
+    update_interval: 86400
+  # Egern 版；仓库已更名 MapKit
+  - name: "iRingo Maps"
+    url: "https://github.com/NSRingo/MapKit/releases/download/v4.6.1/iRingo.Maps.yaml"
+    enabled: false
+    update_interval: 86400
+  # Egern 版
+  - name: "iRingo Siri"
+    url: "https://github.com/NSRingo/Siri/releases/download/v4.2.7/iRingo.Siri.yaml"
+    enabled: false
+    update_interval: 86400
+  # Egern 版
+  - name: "iRingo WeatherKit"
+    url: "https://github.com/NSRingo/WeatherKit/releases/download/v4.1.0/iRingo.WeatherKit.yaml"
+    enabled: false
+    update_interval: 86400
+  # Surge 版
+  - name: "AppleNewsBilingual"
+    url: "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/AppleNews/AppleNewsBilingual.sgmodule"
+    enabled: false
+    update_interval: 86400
+  # Surge 版
+  - name: "TencentVideoAdBlock"
+    url: "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TencentVideoAdBlock.sgmodule"
+    enabled: false
+    update_interval: 86400
+  # Surge 版
+  - name: "YouTube Enhance Maasea"
+    url: "https://raw.githubusercontent.com/Maasea/sgmodule/master/YouTube.Enhance.sgmodule"
+    enabled: false
+    update_interval: 86400
+  # Surge 版
+  - name: "YouTube app2smile"
+    url: "https://raw.githubusercontent.com/app2smile/rules/master/module/youtube.sgmodule"
+    enabled: false
+    update_interval: 86400
+  # Surge 版
+  - name: "ShuQi BOBO"
+    url: "https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/ShuQi/ShuQi.sgmodule"
+    enabled: false
+    update_interval: 86400
+  # Surge 版
+  - name: "RedditPro BOBO"
+    url: "https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Reddit/RedditPro.sgmodule"
+    enabled: false
+    update_interval: 86400
+  # Surge 版
+  - name: "Flightradar24 BOBO"
+    url: "https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Flightradar24/Flightradar24.sgmodule"
+    enabled: false
+    update_interval: 86400
+  # Surge 版
+  - name: "CamScanner BOBO"
+    url: "https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/CamScanner/CamScanner.sgmodule"
+    enabled: false
+    update_interval: 86400
+  # Surge 版；作者标注 Surge/Egern 通用
+  - name: "Siri.LLM"
+    url: "https://raw.githubusercontent.com/SirilLM/siri-llm/main/Siri.LLM.sgmodule"
+    enabled: false
+    update_interval: 86400
+  # Surge 版；扩展名 .module，导入需实测
+  - name: "Spotify wesselyang"
+    url: "https://github.com/wesselyang/rules/raw/refs/heads/master/module/spotify.module"
+    enabled: false
+    update_interval: 86400
+  # Surge 版
+  - name: "BiliBiliDailyBonus"
+    url: "https://raw.githubusercontent.com/ClydeTime/BiliBili/main/modules/BiliBiliDailyBonus.sgmodule"
+    enabled: false
+    update_interval: 86400
+  # Surge 版；扩展名 .module，作者站点托管，导入需实测
+  - name: "Photoshop deezertidal"
+    url: "https://yfamilys.com/module/photoshop.module"
+    enabled: false
+    update_interval: 86400
+  # Surge 版；扩展名 .module，作者站点托管，导入需实测
+  - name: "Lightroom deezertidal"
+    url: "https://yfamilys.com/module/lightroom.module"
+    enabled: false
+    update_interval: 86400
+  # Surge 版
+  - name: "BahamutAnimeAds NobyDa"
+    url: "https://raw.githubusercontent.com/NobyDa/Script/master/Surge/Module/BahamutAnimeAds.sgmodule"
+    enabled: false
+    update_interval: 86400
+  # Surge 版
+  - name: "AutoPolicy Peng-YM"
+    url: "https://raw.githubusercontent.com/Peng-YM/QuanX/master/Tools/AutoPolicy/auto-policy.sgmodule"
+    enabled: false
+    update_interval: 86400
+  # Surge 版；无独立 AdGuard 模块，此为作者解锁合集（含 AdGuard 条目），启用前注意合集含其他条目
+  - name: "AdGuard chxm1023合集"
+    url: "https://raw.githubusercontent.com/chxm1023/Script_X/main/Collections.sgmodule"
+    enabled: false
+    update_interval: 86400
+
+  # ---- 以下为无替换插件重写的本地 Egern 模块（文件在 egern-modules/ 目录，
+  #      导入时把该目录的 .yaml 与 .js 一起放进 Egern 本地模块/脚本目录；
+  #      若 Egern 不认相对路径，把 url 改为文件实际路径或上传后的 https 直链）----
+  # 重写（自制，启用）
+  - name: "韩国站去广告"
+    url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/KrAdblock.yaml"
+    enabled: true
+  - name: "巴士论坛签到"
+    url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/JavbusSign.yaml"
+    enabled: true
+  - name: "TwiXive去广告"
+    url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/TwixiveAdblock.yaml"
+    enabled: true
+  - name: "cosxive去广告"
+    url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/CosxiveAdblock.yaml"
+    enabled: true
+  - name: "今日油价"
+    url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/OilPrice.yaml"
+    enabled: true
+  - name: "TG频道图片推送"
+    url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/TGChannelPush.yaml"
+    enabled: true
+  # 重写（第三方，启用）
+  - name: "kuwovip 酷我音乐"
+    url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/kuwovip.yaml"
+    enabled: true
+  - name: "学习强国 xuexi"
+    url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/xuexi.yaml"
+    enabled: true
+  # 重写（第三方，禁用，与 Loon 一致）
+  - name: "百度网盘 BaiduCloud"
+    url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/baiducloud.yaml"
+    enabled: false
+  - name: "Reddit自动翻译 RavelloH"
+    url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/reddit-translate.yaml"
+    enabled: false
+  - name: "Discord Translate"
+    url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/discord-translate.yaml"
+    enabled: false
+  # 需手动填 PM_SECRET 才生效
+  - name: "PingMe ZenmoFeiShi"
+    url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/zenmo-pingme.yaml"
+    enabled: false
+  # 需手动填 env 凭据才生效
+  - name: "咪咕视频 migu"
+    url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/migu-vip.yaml"
+    enabled: false
+  - name: "芒果TV mgtv"
+    url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/mgtv-vip.yaml"
+    enabled: false
+  # 部分移植：protobuf 解锁/去广告核心未移植，见模块文件头
+  - name: "Spotify devchristian（部分）"
+    url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/spotify-partial.yaml"
+    enabled: false
+  - name: "YouTube devchristian（部分）"
+    url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/youtube-partial.yaml"
+    enabled: false
+
+# ============================================================
+# 禁用的远程规则集（Loon 里 enabled=false，未启用；取消注释并移到 default 前即可启用）
+#   - rule_set: {match: "https://rule.kelee.one/Loon/DouYin.lsr", policy: HongKong}  # DouYin.lsr
+#   - rule_set: {match: "https://raw.githubusercontent.com/shangrenxi/Rules/refs/heads/master/rules/AI.list", policy: United States}  # AI.list
+#   - rule_set: {match: "https://raw.githubusercontent.com/ttyyss2233/Tool/main/shadowrocket/mokuai/Apns.module", policy: PROXY}  # Apns.module
+#   - rule_set: {match: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Discord/Discord.list", policy: United States}  # Discord
+#   - rule_set: {match: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/AppleNews/AppleNews.list", policy: United States}  # AppleNews.list
+#   - rule_set: {match: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Bahamut/Bahamut.list", policy: Taiwan}  # Bahamut.list
+#   - rule_set: {match: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/PayPal/PayPal.list", policy: United States}  # PayPal.list
+#   - rule_set: {match: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Facebook/Facebook.list", policy: Google}  # Facebook.list
+#   - rule_set: {match: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Google/Google.list", policy: YouTube}  # Google.list
+
+# ============================================================
+# Loon 插件清单（共 78 个；迁移结果逐个标注，已迁移的见上方 modules 段）
+# ---- 启用中 40 个 ----
+#   [启用] https://hub.kelee.one/plugins/Keep_remove_ads.lpx  → 无法核实（kelee 无官方 Surge/Egern 版）
+#   [启用] https://hub.kelee.one/plugins/12306_remove_ads.lpx  → 无法核实（kelee）
+#   [启用] https://raw.githubusercontent.com/githubtestpaul/forownuse/672d6cc6b7d3ac6e7d9099b8daf39ab1888b4468/loon/KrAdblock.lpx  → 已重写 egern-modules/KrAdblock.yaml → modules
+#   [启用] https://raw.githubusercontent.com/githubtestpaul/forownuse/a367bafc9d57452f9374e48a9e84d2a9d58abe28/loon/JavbusSign.lpx  → 已重写 egern-modules/JavbusSign.yaml → modules（Cookie 需手动填）
+#   [启用] https://raw.githubusercontent.com/githubtestpaul/forownuse/6b8dbc0be982229ea2df0e43534cc6dfcca9d9be/loon/TwixiveAdblock.lpx  → 已重写 egern-modules/TwixiveAdblock.yaml → modules
+#   [启用] https://raw.githubusercontent.com/githubtestpaul/forownuse/main/loon/CosxiveAdblock.lpx  → 已重写 egern-modules/CosxiveAdblock.yaml → modules
+#   [启用] https://raw.githubusercontent.com/githubtestpaul/forownuse/main/loon/OilPrice.lpx  → 已重写 egern-modules/OilPrice.yaml → modules
+#   [启用] https://raw.githubusercontent.com/githubtestpaul/forownuse/main/loon/TGChannelPush.lpx  → 已重写 egern-modules/TGChannelPush.yaml → modules
+#   [启用] https://raw.githubusercontent.com/mc2u/Loon/refs/heads/main/Plugins/loon_resource_parser.lpx  → 无法重写（Loon 专属订阅解析器，Egern 无对应机制）
+#   [启用] https://raw.githubusercontent.com/Yuheng0101/X/main/Tasks/QDReader/profiles/qdreader.loon.plugin  → 已迁移 Surge 版 → modules
+#   [启用] https://axhani.pages.dev/refs/heads/main/Loon/Plugin/PingMe.plugin  → 无法重写（脚本源 403 拿不到源码；Zenmo 版已重写但不含 WeTalk）
+#   [启用] 广告平台拦截器 https://kelee.one/Tool/Loon/Lpx/BlockAdvertisers.lpx  → 无法核实（kelee）
+#   [启用] https://kelee.one/Tool/Loon/Lpx/Block_HTTPDNS.lpx  → 无法核实（kelee）
+#   [启用] 可莉广告过滤器 https://kelee.one/Tool/Loon/Lpx/Remove_ads_by_keli.lpx  → 无法核实（kelee）
+#   [启用] YouTube去广告 https://kelee.one/Tool/Loon/Lpx/YouTube_remove_ads.lpx  → 无法核实（kelee）
+#   [启用] https://github.com/DualSubs/Universal/releases/latest/download/DualSubs.Universal.plugin  → 已迁移 Egern 版 → modules
+#   [启用] https://github.com/DualSubs/YouTube/releases/latest/download/DualSubs.YouTube.plugin  → 已迁移 Egern 版 → modules
+#   [启用] https://github.com/DualSubs/Spotify/releases/latest/download/DualSubs.Spotify.plugin  → 已迁移 Egern 版 → modules
+#   [启用] https://github.com/NSRingo/TVKit/releases/latest/download/iRingo.TVKit.plugin  → 已迁移 Egern 版 → modules
+#   [启用] spotify会员解锁 https://raw.githubusercontent.com/app2smile/rules/master/plugin/spotify.plugin  → 已迁移 Surge 版（.module）→ modules
+#   [启用] https://raw.githubusercontent.com/chmg2025/script/main/kuwovip.lpx  → 已重写 egern-modules/kuwovip.yaml → modules
+#   [启用] ONE https://one-api.zzxu.de/one/one.lpx  → 已迁移 Surge 版 → modules
+#   [启用] 七猫小说去广告 https://kelee.one/Tool/Loon/Lpx/SevenCat_remove_ads.lpx  → 无法核实（kelee）
+#   [启用] 番茄小说去广告 https://kelee.one/Tool/Loon/Lpx/DragonRead_remove_ads.lpx  → 无法核实（kelee）
+#   [启用] https://kelee.one/Tool/Loon/Lpx/QiDian_remove_ads.lpx  → 无法核实（kelee）
+#   [启用] https://kelee.one/Tool/Loon/Lpx/WexinMiniPrograms_Remove_ads.lpx  → 无法核实（kelee）
+#   [启用] https://kelee.one/Tool/Loon/Lpx/Amap_remove_ads.lpx  → 无法核实（kelee）
+#   [启用] Reddit去广告 https://kelee.one/Tool/Loon/Lpx/Reddit_remove_ads.lpx  → 无法核实（kelee）
+#   [启用] 酷我音乐去广告 https://kelee.one/Tool/Loon/Lpx/Kuwo_remove_ads.lpx  → 无法核实（kelee）
+#   [启用] 拼多多去广告 https://kelee.one/Tool/Loon/Lpx/PinDuoDuo_remove_ads.lpx  → 无法核实（kelee）
+#   [启用] 闲鱼去广告 https://kelee.one/Tool/Loon/Lpx/FleaMarket_remove_ads.lpx  → 无法核实（kelee）
+#   [启用] https://github.com/BiliUniverse/Redirect/releases/latest/download/BiliBili.Redirect.plugin  → 已迁移 Egern 版 → modules
+#   [启用] https://github.com/Biliverse/Enhanced/releases/latest/download/Biliverse.Enhanced.plugin  → 已迁移 Egern 版 → modules
+#   [启用] https://github.com/BiliUniverse/Global/releases/latest/download/BiliBili.Global.plugin  → 已迁移 Egern 版 → modules
+#   [启用] https://github.com/BiliUniverse/ADBlock/releases/latest/download/BiliBili.ADBlock.plugin  → 已迁移 Egern 版 → modules
+#   [启用] 京东比价 https://kelee.one/Tool/Loon/Lpx/JD_Price.lpx  → 无法核实（kelee）
+#   [启用] 插件仓库 https://kelee.one/Tool/Loon/Lpx/LoonGallery.lpx  → 无法核实（kelee，插件仓库本身无需迁移）
+#   [启用] https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/modules/script-hub.loon.plugin  → 已迁移 Egern 版 → modules
+#   [启用] https://raw.githubusercontent.com/chengkongyiban/Loon/main/Loon-Gallery/xuexi.plugin  → 已重写 egern-modules/xuexi.yaml → modules
+#   [启用] https://raw.githubusercontent.com/chavyleung/scripts/master/box/rewrite/boxjs.rewrite.loon.plugin  → 已迁移 Surge 版 → modules
+# ---- 已禁用 38 个 ----
+#   [禁用] https://raw.githubusercontent.com/RikkaSaiko1/clash_config/main/Loon/ip-toolbox.lpx  → 无法重写（Loon generic 手动脚本，Egern 无手动入口）
+#   [禁用] https://raw.githubusercontent.com/Duncan588/LoonFakeNitro/refs/tags/v1.24/loon/Discord.Translate.plugin  → 已重写 egern-modules/discord-translate.yaml → modules (enabled: false)
+#   [禁用] https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/AppleNews/AppleNewsBilingual.plugin  → 已迁移 Surge 版 → modules (enabled: false)
+#   [禁用] https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TencentVideoAdBlock.plugin  → 已迁移 Surge 版 → modules (enabled: false)
+#   [禁用] https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/ShuQi/ShuQi.plugin  → 已迁移 Surge 版 → modules (enabled: false)
+#   [禁用] https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Reddit/RedditPro.plugin  → 已迁移 Surge 版 → modules (enabled: false)
+#   [禁用] https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/Flightradar24/Flightradar24.plugin  → 已迁移 Surge 版 → modules (enabled: false)
+#   [禁用] https://raw.githubusercontent.com/BOBOLAOSHIV587/Rules/main/JS/CamScanner/CamScanner.plugin  → 已迁移 Surge 版 → modules (enabled: false)
+#   [禁用] http://script.hub/file/_start_/https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/docs/qx/pingme.snippet/_end_/pingme.plugin  → 已重写 egern-modules/zenmo-pingme.yaml → modules (enabled: false，需手动填 PM_SECRET)
+#   [禁用] https://raw.githubusercontent.com/SirilLM/siri-llm/main/Siri.LLM.lpx  → 已迁移 Surge 版 → modules (enabled: false)
+#   [禁用] https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Plugins/Spotify.lpx  → 部分重写 egern-modules/spotify-partial.yaml → modules (enabled: false)
+#   [禁用] https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Plugins/YouTube.lpx  → 部分重写 egern-modules/youtube-partial.yaml → modules (enabled: false)
+#   [禁用] http://script.hub/file/_start_/https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/migu_vip_share.snippet/_end_/migu_vip_share.plugin  → 已重写 egern-modules/migu-vip.yaml → modules (enabled: false，需手动填 env)
+#   [禁用] http://script.hub/file/_start_/https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/mgtv_vip.snippet/_end_/mgtv_vip.plugin  → 已重写 egern-modules/mgtv-vip.yaml → modules (enabled: false，需手动填 env)
+#   [禁用] https://github.com/DualSubs/Netflix/releases/latest/download/DualSubs.Netflix.plugin  → 已迁移 Egern 版 → modules (enabled: false)
+#   [禁用] https://github.com/NSRingo/LocationService/releases/latest/download/iRingo.LocationService.plugin  → 无法核实（官方站有 Surge/Egern 入口但仓库 404，未拿到完整 URL）
+#   [禁用] https://github.com/NSRingo/News/releases/latest/download/iRingo.News.plugin  → 已迁移 Egern 版 → modules (enabled: false)
+#   [禁用] https://github.com/NSRingo/GeoServices/releases/latest/download/iRingo.Maps.plugin  → 已迁移 Egern 版 → modules (enabled: false)
+#   [禁用] https://github.com/NSRingo/Siri/releases/latest/download/iRingo.Siri.plugin  → 已迁移 Egern 版 → modules (enabled: false)
+#   [禁用] https://github.com/NSRingo/WeatherKit/releases/latest/download/iRingo.WeatherKit.plugin  → 已迁移 Egern 版 → modules (enabled: false)
+#   [禁用] https://raw.githubusercontent.com/wesselyang/rules/master/plugin/spotify.plugin  → 已迁移 Surge 版（.module）→ modules (enabled: false)
+#   [禁用] Spotify歌词增强 https://kelee.one/Tool/Loon/Lpx/Spotify_lyrics_translation.lpx  → 无法核实（kelee）
+#   [禁用] http://script.hub/file/_start_/https://raw.githubusercontent.com/zhen5210/Luminous/refs/heads/main/chxm1023/Rewrite/AdGuard.js/_end_/AdGuard.plugin  → 已迁移作者 Surge 合集 Collections.sgmodule → modules (enabled: false)
+#   [禁用] https://kelee.one/Tool/Loon/Lpx/ZongHeng_remove_ads.lpx  → 无法核实（kelee）
+#   [禁用] 小红书去广告 https://kelee.one/Tool/Loon/Lpx/RedPaper_remove_ads.lpx  → 无法核实（kelee）
+#   [禁用] http://script.hub/file/_start_/https://gist.githubusercontent.com/RavelloH/68ed0626dae69a1ce7c8ad6887087ea1/raw/main.snippet/_end_/main.plugin  → 已重写 egern-modules/reddit-translate.yaml → modules (enabled: false)
+#   [禁用] 香港抖音去广告 https://kelee.one/Tool/Loon/Lpx/HKDouYin_remove_ads.lpx  → 无法核实（kelee）
+#   [禁用] 18-sexbjcam.plugin  → 无法重写（本地插件，无 URL）
+#   [禁用] https://raw.githubusercontent.com/ClydeTime/BiliBili/main/modules/BiliBiliDailyBonus.plugin  → 已迁移 Surge 版 → modules (enabled: false)
+#   [禁用] 美柚去广告 https://kelee.one/Tool/Loon/Lpx/MeetYou_remove_ads.lpx  → 无法核实（kelee）
+#   [禁用] 节点检测工具 https://kelee.one/Tool/Loon/Lpx/Node_detection_tool.lpx  → 无法核实（kelee）
+#   [禁用] Youtube (Music) Enhance http://script.hub/file/_start_/https://raw.githubusercontent.com/Maasea/sgmodule/master/YouTube.Enhance.sgmodule/_end_/YouTube.plugin  → 已迁移 Surge 原版 → modules (enabled: false)
+#   [禁用] http://script.hub/file/_start_/https://raw.githubusercontent.com/app2smile/rules/master/module/youtube.sgmodule/_end_/youtube.plugin  → 已迁移 Surge 原版 → modules (enabled: false)
+#   [禁用] https://raw.githubusercontent.com/chengkongyiban/Loon/main/Loon-Gallery/BaiduCloud.plugin  → 已重写 egern-modules/baiducloud.yaml → modules (enabled: false)
+#   [禁用] https://raw.githubusercontent.com/deezertidal/private/main/photoshop.plugin  → 已迁移 Surge 版（.module）→ modules (enabled: false)
+#   [禁用] https://raw.githubusercontent.com/NobyDa/Script/master/Loon/Loon_Bahamut_ADS.plugin  → 已迁移 Surge 版 → modules (enabled: false)
+#   [禁用] https://raw.githubusercontent.com/deezertidal/private/main/lightroom.plugin  → 已迁移 Surge 版（.module）→ modules (enabled: false)
+#   [禁用] 自动策略 https://raw.githubusercontent.com/Peng-YM/QuanX/master/Tools/AutoPolicy/auto-policy.plugin  → 已迁移 Surge 版 → modules (enabled: false)
+# ============================================================

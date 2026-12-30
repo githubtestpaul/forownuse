@@ -1,0 +1,44 @@
+# TG频道图片推送（Egern 模块，移植自 Loon 插件 TGChannelPush.lpx + telegram-direct.js）
+# 导入说明：本文件与同目录 telegram-direct.js 一起使用。把两个文件放进 Egern 的
+# 本地模块/脚本目录后按本地文件添加模块；若改用远程托管，把下面 script_url
+# 换成脚本的 https 直链即可。
+# 运行时间：cron 写死在下方 schedule 里（每天 10:45），不像 Loon 能在设置里
+# 改 CRONEXP；要改时间直接改 cron 那一行（分 时 日 月 周）。
+# 默认值已按 Paul 在 Loon 里的自定义填好：两频道、每频道 5 张、重复推送关
+# （插件原默认 xqsranimegif / 3 张）。Loon 里的旧去重记录不会迁移，
+# 首次运行会把每频道最新 5 张再推一遍，之后只推新图。
+
+name: TG频道图片推送
+description: 直连 t.me 解析频道最新图片并以媒体通知推送，不依赖 RSSHub。频道、数量可在模块设置中修改；每天10:45运行，改时间需改本文件 cron。
+author: Muse
+icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png
+
+env_schema:
+  CHANNELS:
+    name: 频道ID
+    description: 图片源频道，多个用英文逗号分隔，如 xqsranimegif,channel2
+    default_value: S_RCOSLY,jfnvjfjf
+  MAX_MEDIAS:
+    name: 每频道推送数量
+    description: 每次运行每频道最多推送的图片数
+    default_value: "5"
+  ALWAYS_NOTICE:
+    name: 重复推送
+    description: 开启后每次都推送最新图片，关闭则只推没推过的新图片
+    default_value: "false"
+    options:
+      - "true"
+      - "false"
+
+scriptings:
+  - schedule:
+      name: TG图片推送
+      # 每天 10:45；改运行时间改这一行（5 段：分 时 日 月 周）
+      cron: "45 10 * * *"
+      script_url: "https://raw.githubusercontent.com/githubtestpaul/forownuse/main/egern/modules/telegram-direct.js"
+      # 错峰通知靠脚本内 sleep 2 秒/条，timeout 给足 300 秒
+      timeout: 300
+      env:
+        CHANNELS: S_RCOSLY,jfnvjfjf
+        MAX_MEDIAS: "5"
+        ALWAYS_NOTICE: "false"
